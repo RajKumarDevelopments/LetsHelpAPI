@@ -1,11 +1,5 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 using System.ComponentModel.DataAnnotations;
-using System.Data;
-using System.ComponentModel.DataAnnotations;
-using Google.Rpc;
 
 namespace BloodGroupApi.Models
 
@@ -230,7 +224,8 @@ namespace BloodGroupApi.Models
             public Int32? Id { get; set; }
             public string host { get; set; }
             public string fromaddress { get; set; }
-            public string frompassword { get; set; } public string phone { get; set; }
+            public string frompassword { get; set; }
+            public string phone { get; set; }
             public string ToAddress { get; set; }
             public string BccAddress { get; set; }
             public Boolean? enableSsl { get; set; }
@@ -245,7 +240,7 @@ namespace BloodGroupApi.Models
         public class Download_Brochures
         {
             public Int32? Brochureid { get; set; }
-            public string StateName { get; set; } 
+            public string StateName { get; set; }
             public string DistrictName { get; set; }
             public string CityName { get; set; }
 
@@ -269,6 +264,8 @@ namespace BloodGroupApi.Models
         public class ShareYourService
         {
             public string FullName { get; set; }
+            public string MiddleName { get; set; }
+            public string SurName { get; set; }
             public string StateName { get; set; }
             public string DistrictName { get; set; }
             public string CityName { get; set; }
@@ -354,7 +351,7 @@ namespace BloodGroupApi.Models
             public string DistrictName { get; set; }
             public string CityName { get; set; }
             public string UserAddress { get; set; }
-            public string Area { get; set; } 
+            public string Area { get; set; }
             public string Messagetorequester { get; set; }
             public string Addedby { get; set; }
             public Int32? Categoryid { get; set; }
@@ -435,7 +432,7 @@ namespace BloodGroupApi.Models
             public string MiddleName { get; set; }
             public string SurName { get; set; }
             public string Phonenumber { get; set; }
-          
+
             public string Devicetoken { get; set; }
             public string TokenId { get; set; }
             public string Gender { get; set; }
@@ -502,9 +499,10 @@ namespace BloodGroupApi.Models
             public string CreatedByEmail { get; set; }
             public string Reason { get; set; }
             public string DonorAddByLeader { get; set; }
+            public string CreatedByFullname { get; set; }
             public Int32 WhatappStatus { get; set; }
             public Int32 EmailStatus { get; set; }
-           
+
 
         }
         public class Logins
@@ -556,13 +554,13 @@ namespace BloodGroupApi.Models
             public Int32? Refferpoints { get; set; }
             public DateTime? imguploaddate { get; set; }
 
-          
+
             public Boolean? Currentstatus { get; set; }
             public DateTime? ExpairyDate { get; set; }
 
-              public string newStatename { get; set; }
-              public string newDistrictname { get; set; }
-              public string newCityname { get; set; }
+            public string newStatename { get; set; }
+            public string newDistrictname { get; set; }
+            public string newCityname { get; set; }
 
         }
 
@@ -721,7 +719,7 @@ namespace BloodGroupApi.Models
             public string CreatedByEmail { get; set; }
             public string Reason { get; set; }
 
-       
+
 
         }
 
@@ -780,12 +778,13 @@ namespace BloodGroupApi.Models
             public Int32? CityId { get; set; }
             public Int32? AcceptedBy { get; set; }
             public Int32? SYSSubmitted { get; set; }
+            public string CreatedByFullname { get; set; }
 
 
-          
+
         }
 
-       
+
 
         public class Gallerycategory
         {
@@ -951,7 +950,7 @@ namespace BloodGroupApi.Models
 
             public DateTime? CreatedDate { get; set; }
             public Int32? SYSSubmitted { get; set; }
-            public Boolean? Status { get; set; } 
+            public Boolean? Status { get; set; }
             public Int32? WelcomeStatus { get; set; }
         }
 
@@ -962,12 +961,12 @@ namespace BloodGroupApi.Models
             public Int32? CreatedBy { get; set; }
             public string Observation { get; set; }
             public string Comments { get; set; }
-            public string FullName { get; set; } 
-            public string DonorName { get; set; } 
+            public string FullName { get; set; }
+            public string DonorName { get; set; }
             public string Phonenumber { get; set; }
-            public string DonorPhonenumber { get; set; } 
+            public string DonorPhonenumber { get; set; }
             public DateTime? CreatedDate { get; set; }
-            
+
 
         }
 
@@ -1138,7 +1137,7 @@ namespace BloodGroupApi.Models
             public Int32? Count { get; set; }
 
         }
-        
+
 
         public class Dashboardmobile
         {
@@ -1161,10 +1160,10 @@ namespace BloodGroupApi.Models
         public class UpdateToken
         {
             public Int32? RegId { get; set; }
-           
+
             public string Devicetoken { get; set; }
 
-           
+
         }
 
         public class Banner
@@ -1205,7 +1204,7 @@ namespace BloodGroupApi.Models
             public Int32? RegId { get; set; }
             public Int32? RoleId { get; set; }
             public string Devicetoken { get; set; }
-          
+
             public string Pincode { get; set; }
             public string FullName { get; set; }
             public string BloodGroupName { get; set; }
@@ -1244,7 +1243,7 @@ namespace BloodGroupApi.Models
             public Boolean? WhatsappStatus { get; set; }
             public Boolean? CallStatus { get; set; }
             public Boolean? SMSStatus { get; set; }
-           
+
             public DateTime? CreatedDate { get; set; }
             public Int32? CreatedBy { get; set; }
             public DateTime? ModifiedDate { get; set; }
@@ -1286,7 +1285,7 @@ namespace BloodGroupApi.Models
             public Int32? PhoneCallFreq { get; set; }
             public Int32? WhatsAppFreq { get; set; }
             public Int32? NotificationFreq { get; set; }
-            public Int32? SMSFreq { get; set; }           
+            public Int32? SMSFreq { get; set; }
             public DateTime? PhoneCallLast { get; set; }
             public DateTime? PhoneCallNext { get; set; }
             public DateTime? WhatsAppLast { get; set; }
@@ -1308,7 +1307,7 @@ namespace BloodGroupApi.Models
             public string CommTypeName { get; set; }
             public string Description { get; set; }
             public Boolean? Status { get; set; }
-           
+
         }
         public class UserCommunicationn
         {
@@ -1319,13 +1318,13 @@ namespace BloodGroupApi.Models
             public Int32? SMSFreq { get; set; }
             public Int32? NotificationFreq { get; set; }
             public Boolean? Status { get; set; }
-           
+
 
         }
 
         public class RequestInfo
         {
-          
+
             public string DonorName { get; set; }
             public string UserName { get; set; }
             public string Mobile { get; set; }
@@ -1333,7 +1332,7 @@ namespace BloodGroupApi.Models
             public string ToMail { get; set; }
             public string BLGName { get; set; }
             public string CityName { get; set; }
-            
+
         }
         public class UserDetailsModel
         {
@@ -1394,11 +1393,11 @@ namespace BloodGroupApi.Models
             public string BloodGroup { get; set; }
             public string CityName { get; set; }
         }
-         
+
 
         public class ThreeImages
         {
-            public Int32? BannerID { get; set; } 
+            public Int32? BannerID { get; set; }
             public string BannerImage { get; set; }
             public Int32? Sequence { get; set; }
             public Boolean? BannerStatus { get; set; }
@@ -1431,7 +1430,7 @@ namespace BloodGroupApi.Models
             public string NewPassword { get; set; }
         }
         public class Counts
-        {      
+        {
             public Int32? Accepted { get; set; }
         }
         public class Countss
@@ -1471,7 +1470,7 @@ namespace BloodGroupApi.Models
         public class CastMaster
         {
             public int? CID { get; set; }
-            public string CastName {  get; set; }
+            public string CastName { get; set; }
             public Boolean? Status { get; set; }
             public DateTime? CreatedDate { get; set; }
             public int? CreatedBy { get; set; }
@@ -1482,7 +1481,7 @@ namespace BloodGroupApi.Models
         public class ReasonMaster
         {
             public int? RID { get; set; }
-            public string Reason {  get; set; }
+            public string Reason { get; set; }
             public Boolean? Status { get; set; }
             public DateTime? CreatedDate { get; set; }
             public int? CreatedBy { get; set; }
@@ -1543,20 +1542,30 @@ namespace BloodGroupApi.Models
         }
         public class ContactUsRequestResponse
         {
-                public long? ContactUsRequestID { get; set; }
-                public long? UserID { get; set; }
-                public string RequestTypeName { get; set; }
-                public string Subject { get; set; }
-                public string Description { get; set; }
-                public int? StatusID { get; set; }
-                public string StatusName { get; set; }
-                public string AdminRemarks { get; set; }
-                public DateTime? RequestedDate { get; set; }
-                public DateTime? ActionDate { get; set; }
-                public long? ActionBy { get; set; }
-                public string Devicetoken { get; set; }
-                public string Email { get; set; }
-                public string FullName { get; set; }
+            public long? ContactUsRequestID { get; set; }
+            public long? UserID { get; set; }
+            public string RequestTypeName { get; set; }
+            public string Subject { get; set; }
+            public string Description { get; set; }
+            public int? StatusID { get; set; }
+            public string StatusName { get; set; }
+            public string AdminRemarks { get; set; }
+            public DateTime? RequestedDate { get; set; }
+            public DateTime? ActionDate { get; set; }
+            public long? ActionBy { get; set; }
+            public string Devicetoken { get; set; }
+            public string Email { get; set; }
+            public string FullName { get; set; }
+        }
+
+        public class AppverionModel
+        {
+            public string VersionCode { get; set; }
+        }
+        public class VerifyEmailModel
+        {
+            public int? Code { get; set; }
+            public string Message { get; set; }
         }
     }
 }

@@ -1,26 +1,20 @@
+using iTextSharp.text;
+using iTextSharp.text.pdf;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Mail;
+using System.Net.Mime;
+using System.Security.Cryptography;
 using System.Text;
+using System.Web;
 using System.Web.Script.Serialization;
 using System.Web.UI.WebControls;
-using System.Web.Http;
-using System.Xml;
-using System.Web.Http;
-using BloodGroupApi.Models;
-using System.Web.UI;
-using System.Linq;
-using System.Security.Cryptography;
-using Newtonsoft.Json;
-using iTextSharp.text;
-using iTextSharp.text.pdf;
-using System.Net.Mime;
-using PdfImage = iTextSharp.text.Image;
 using static BloodGroupApi.Models.Models;
-using System.Web;
 
 namespace BloodGroupApi.Models
 {
@@ -56,67 +50,24 @@ namespace BloodGroupApi.Models
                 a[0] = char.ToUpper(a[0]);
                 string CustomerName = new string(a);
                 {
+                    StringBuilder sbContent = new StringBuilder();
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Hello,</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">A new enquiry has been submitted through the portal with the following details:</p>");
 
-                    sbDesign.Append("<table = '' style=\"width: 50%;border:none;font-family:poppins;background-color: rgba(0, 0, 0, 0.10196078431372549);padding:1%;line-height: 1.3;\">");
-                    sbDesign.Append("<tbody>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td  style=\"text-transform: capitalize;width: 30%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + "<strong>Name</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + "Mr/Ms." + Ticket[0].FullName + "</td>");
-                    sbDesign.Append("</tr>");
+                    var items = new List<KeyValuePair<string, string>>
+                    {
+                        new KeyValuePair<string, string>("Name", Ticket[0].FullName),
+                        new KeyValuePair<string, string>("Email", Ticket[0].Address),
+                        new KeyValuePair<string, string>("Comments", Ticket[0].Comments)
+                    };
+                    sbContent.Append(BuildDataTable(items));
 
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 30%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Email</strong></td>");
-                    sbDesign.Append("<td style=\"font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].Address + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Comments</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + "" + Ticket[0].Comments + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("</tbody>");
-                    sbDesign.Append("</table>");
-
-                    sbDesign.Append("<table = ''>");
-                    sbDesign.Append("<tbody>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.5px;padding-top: 2%;\">" + " " + "Thank you, </td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;\">" + " " + "Regards, </td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #d7127b;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;text-transform: uppercase;font-size: 14px;font-weight: bold;\">" + " " + "Let's Help, </td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "");
-                    sbDesign.Append("</tr>");
-
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "Tel:+1234567890</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "Email: test@gmail</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "https://letshelp.breakingindiaapp.com/</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("</tbody>");
-                    sbDesign.Append("</table>");
-
-
+                    string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Enquiry Details");
                     var subject = "Enquiry Details";
-                    var Mail = SendMail2(Ticket[0].Email, sbDesign.ToString(), subject);
-
+                    var Mail = SendMail2(Ticket[0].Email, bodyHtml, subject);
 
                     sbDesign.Clear();
                 }
-
 
                 return "SUCCESS";
             }
@@ -162,12 +113,12 @@ namespace BloodGroupApi.Models
                         throw new Exception("Admin email (ToAddress) is missing in MailDetails table.");
                     }
 
-                    // CC → User (Optional)
-                    if (!string.IsNullOrWhiteSpace(Email) &&
-                        !Email.Equals("undefined", StringComparison.OrdinalIgnoreCase))
-                    {
-                        mail.CC.Add(Email);
-                    }
+                    //// CC → User (Optional)
+                    //if (!string.IsNullOrWhiteSpace(Email) &&
+                    //    !Email.Equals("undefined", StringComparison.OrdinalIgnoreCase))
+                    //{
+                    //    mail.CC.Add(Email);
+                    //}
 
                     // BCC (Optional)
                     if (!string.IsNullOrWhiteSpace(listsmtpdetails[0].BccAddress))
@@ -265,7 +216,7 @@ namespace BloodGroupApi.Models
                 listsmtpdetails = GetMailsmtpdetails();
                 MailMessage mail = new MailMessage();
                 mail.From = new MailAddress(listsmtpdetails[0].fromaddress, "Let's Help", System.Text.Encoding.UTF8);
-                
+
                 if (!string.IsNullOrEmpty(EmailId) && EmailId != "undefined")
                 {
                     mail.To.Add(EmailId);
@@ -284,12 +235,12 @@ namespace BloodGroupApi.Models
                 smtp.Port = listsmtpdetails[0].port;
                 NetworkCredential credentials = new NetworkCredential();
                 smtp.UseDefaultCredentials = true;
-               
+
 
                 string password = listsmtpdetails[0].frompassword;
-               
+
                 smtp.Credentials = new NetworkCredential(listsmtpdetails[0].fromaddress, listsmtpdetails[0].frompassword);
-              
+
 
                 smtp.EnableSsl = true;
                 smtp.Send(mail);
@@ -324,7 +275,7 @@ namespace BloodGroupApi.Models
                     mail.To.Add(new MailAddress(EmailId1));
                 }
                 // CC as fromaddress itself
-                mail.CC.Add(new MailAddress(EmailId2));
+               // mail.CC.Add(new MailAddress(EmailId2));
                 mail.IsBodyHtml = true;
                 mail.Subject = subject;
                 mail.Body = sbDesign.ToString();
@@ -425,22 +376,18 @@ namespace BloodGroupApi.Models
                     }
 
                     // Append signature
-                    sbDesign += @"
-                <br/><hr/>
-                <p>Thank you,</p>
-                <p><b>Regards,</b></p>
-                <p><b>LET'S HELP</b></p>
-                <p>Tel: +91 1234567890</p>
-                <p>Email: test@gmail.com</p>
-                <p><a href='https://letshelp.in/'>https://letshelp.in/</a></p>";
+                    if (!sbDesign.Contains("Let's Help Foundation"))
+                    {
+                        sbDesign += GetEmailFooter();
+                    }
 
                     mail.Body = sbDesign;
 
-                    using (SmtpClient smtp = new SmtpClient(listsmtpdetails[0].host))
+                    using (SmtpClient smtp = new SmtpClient(listsmtpdetails[1].host))
                     {
-                        smtp.Port = listsmtpdetails[0].port;
+                        smtp.Port = listsmtpdetails[1].port;
                         smtp.UseDefaultCredentials = false;
-                        smtp.Credentials = new NetworkCredential(listsmtpdetails[0].fromaddress, listsmtpdetails[0].frompassword);
+                        smtp.Credentials = new NetworkCredential(listsmtpdetails[1].fromaddress, listsmtpdetails[1].frompassword);
                         smtp.EnableSsl = true;
 
                         smtp.Send(mail);
@@ -469,7 +416,7 @@ namespace BloodGroupApi.Models
                 mail.From = new MailAddress(listsmtpdetails[0].fromaddress, "Let's Help", System.Text.Encoding.UTF8);
                 //  mail.CC.Add("suraj.t@gagriglobal.com");
                 mail.To.Add("suraj.t@gagriglobal.com");
-               
+
 
 
                 mail.IsBodyHtml = true;
@@ -484,14 +431,14 @@ namespace BloodGroupApi.Models
                 smtp.Port = listsmtpdetails[0].port;
                 NetworkCredential credentials = new NetworkCredential();
                 smtp.UseDefaultCredentials = true;
-                
+
 
                 string password = listsmtpdetails[0].frompassword;
                 smtp.Credentials = new System.Net.NetworkCredential(listsmtpdetails[0].fromaddress, password);
                 smtp.EnableSsl = true;
                 smtp.Send(mail);
 
-              
+
                 return "SUCCESS";
 
 
@@ -509,11 +456,15 @@ namespace BloodGroupApi.Models
         {
             try
             {
-                var subject = "";
-                subject = "Login OTP";
-                sbDesign.Append("<tr ><td  style=\"background-color: #ffffff; border-right:solid; text-align:left; padding-left:50px; padding-right:50px; border-left:solid; color: #4A4A4A; border-color:#008ACE;\"><br>");
-                sbDesign.Append("<br><br>" + Content + ".<br><b>Let's Help</b><br></td></tr> ");
-                SendMail2(EmailId, sbDesign.ToString(), subject);
+                var subject = "Login OTP";
+                StringBuilder sbContent = new StringBuilder();
+                sbContent.Append("<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Hello,</p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">Please use the verification details below to log in to your account:</p>");
+                sbContent.Append($"<div style=\"margin: 20px 0; padding: 16px; background-color: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 6px; font-size: 16px; font-weight: 600; color: #d7127b; text-align: center;\">{Content}</div>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0; font-size: 13px; color: #6b7280;\">Please do not share this information with anyone. If you did not request this code, please ignore this email.</p>");
+
+                string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Login Verification");
+                SendMail2(EmailId, bodyHtml, subject);
                 sbDesign.Clear();
                 return "SUCCESS";
             }
@@ -750,7 +701,7 @@ namespace BloodGroupApi.Models
                 {
                     logDir = HttpContext.Current.Server.MapPath("~/");
                 }
-                
+
                 if (string.IsNullOrEmpty(logDir))
                 {
                     logDir = AppDomain.CurrentDomain.BaseDirectory;
@@ -877,7 +828,8 @@ namespace BloodGroupApi.Models
                             // 1. Font Selection (Gordita Medium -> fallback Segoe UI / Trebuchet MS / Arial)
                             System.Drawing.FontFamily greetingFamily;
                             try { greetingFamily = new System.Drawing.FontFamily("Gordita"); }
-                            catch {
+                            catch
+                            {
                                 try { greetingFamily = new System.Drawing.FontFamily("Segoe UI"); }
                                 catch { greetingFamily = System.Drawing.FontFamily.GenericSansSerif; }
                             }
@@ -920,7 +872,8 @@ namespace BloodGroupApi.Models
                             // 3. Font Selection (Lato Bold -> fallback Segoe UI / Arial)
                             System.Drawing.FontFamily latoFamily;
                             try { latoFamily = new System.Drawing.FontFamily("Lato"); }
-                            catch {
+                            catch
+                            {
                                 try { latoFamily = new System.Drawing.FontFamily("Segoe UI"); }
                                 catch { latoFamily = System.Drawing.FontFamily.GenericSansSerif; }
                             }
@@ -959,15 +912,15 @@ namespace BloodGroupApi.Models
                                 string regDateText = string.IsNullOrWhiteSpace(regDate) ? DateTime.Now.ToString("dd MMMM yyyy") : regDate.Trim();
                                 g.DrawString(regDateText, fontIdDate, brushRed, 436f * scale, 3755f);
                             }
-                    }
+                        }
 
-                    using (MemoryStream ms = new MemoryStream())
-                    {
-                        bitmap.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-                        return ms.ToArray();
+                        using (MemoryStream ms = new MemoryStream())
+                        {
+                            bitmap.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                            return ms.ToArray();
+                        }
                     }
                 }
-            }
             }
             catch (Exception ex)
             {
@@ -1218,105 +1171,97 @@ namespace BloodGroupApi.Models
                 bool isLeader = (roleId == "4");
                 bool isDonor = (roleId == "2");
 
+                string logoPath = GetAssetFilePath("logo.png");
+                bool hasLocalLogo = !string.IsNullOrEmpty(logoPath) && File.Exists(logoPath);
+                string logoSrc = hasLocalLogo ? "cid:letshelplogo" : "https://letshelp.in/webservices/Image/logo.png";
+
+                string saluteTarget = !string.IsNullOrWhiteSpace(firstName)
+                    ? firstName.Trim()
+                    : (!string.IsNullOrWhiteSpace(fullName) ? fullName.Trim() : string.Empty);
+                string defaultRoleTitle = isDonor ? "Donor" : "Leader";
+                string greeting = string.IsNullOrWhiteSpace(saluteTarget)
+                    ? $"Dear {defaultRoleTitle},"
+                    : $"Dear {HttpUtility.HtmlEncode(saluteTarget)},";
+
                 StringBuilder sbDesign = new StringBuilder();
                 sbDesign.Append("<!DOCTYPE html>");
-                sbDesign.Append("<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'>");
-                sbDesign.Append("<style>");
-                sbDesign.Append("@media only screen and (max-width: 600px) {");
-                sbDesign.Append("  .email-container { width: 100% !important; max-width: 100% !important; }");
-                sbDesign.Append("  .content-cell { padding: 22px 18px !important; }");
-                sbDesign.Append("  .header-cell { padding: 22px 18px !important; }");
-                sbDesign.Append("}");
-                sbDesign.Append("</style>");
-                sbDesign.Append("</head>");
-                sbDesign.Append("<body style='margin:0; padding:0; background-color:#f4f6f8; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased;'>");
-                sbDesign.Append("<table width='100%' cellpadding='0' cellspacing='0' border='0' style='background-color:#f4f6f8; padding: 25px 15px;'>");
-                sbDesign.Append("<tr><td align='center'>");
-                sbDesign.Append("<table class='email-container' width='100%' cellpadding='0' cellspacing='0' border='0' style='max-width: 720px; background-color:#ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.06); border: 1px solid #eaeaea; margin: 0 auto;'>");
-
-                // Header Banner
-                sbDesign.Append("<tr><td class='header-cell' style='background: linear-gradient(135deg, #b71c1c 0%, #d32f2f 100%); padding: 28px 32px; text-align: center; color: #ffffff;'>");
-                sbDesign.Append("<h1 style='margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 0.5px;'>LET'S HELP FOUNDATION</h1>");
-                sbDesign.Append("<p style='margin: 5px 0 0 0; font-size: 13px; opacity: 0.92; letter-spacing: 1px; text-transform: uppercase;'>Together for a Noble Cause</p>");
-                sbDesign.Append("</td></tr>");
-
-                // Content Body
-                sbDesign.Append("<tr><td class='content-cell' style='padding: 32px 35px; color: #2d3748; line-height: 1.65; font-size: 15px;'>");
-                string saluteName = !string.IsNullOrWhiteSpace(fullName) ? fullName : firstName;
-                sbDesign.Append($"<p style='font-size: 16px; margin-top: 0;'>Dear <b>{saluteName}</b>,</p>");
+                sbDesign.Append("<html lang=\"en\">");
+                sbDesign.Append("<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"></head>");
+                sbDesign.Append("<body style=\"margin: 0; padding: 0; background-color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
+                sbDesign.Append("<div style=\"max-width: 650px; padding: 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
+                sbDesign.Append($"<p style=\"margin: 0 0 16px 0;\">{greeting}</p>");
 
                 if (isDonor)
                 {
-                    sbDesign.Append("<p style='color: #1a202c;'>Welcome to the <b style='color: #c62828;'>Let's Help Foundation</b> family!</p>");
-                    sbDesign.Append("<p>Thank you for registering as a blood donor. Your noble decision to donate blood has the power to save lives and bring hope to families in critical times. By joining our platform, you have become a vital part of a community dedicated to ensuring that no one suffers due to the unavailability of blood.</p>");
-                    sbDesign.Append("<div style='background-color: #fff5f5; border-left: 4px solid #e53e3e; padding: 18px 22px; border-radius: 8px; margin: 24px 0;'>");
-                    sbDesign.Append("<p style='margin: 0 0 10px 0; font-weight: bold; color: #9b2c2c; font-size: 16px;'>As a registered Donor on Let's Help:</p>");
-                    sbDesign.Append("<ul style='margin: 0; padding-left: 20px; color: #4a5568; line-height: 1.6;'>");
-                    sbDesign.Append("<li style='margin-bottom: 8px;'>You will receive notifications whenever an urgent blood request matches your blood group and location.</li>");
-                    sbDesign.Append("<li style='margin-bottom: 8px;'>You can keep your donation status updated so patient families and coordinators can reach out when needed.</li>");
-                    sbDesign.Append("<li style='margin-bottom: 0;'>You inspire others in your community to step forward and donate blood.</li>");
-                    sbDesign.Append("</ul></div>");
-                }
-                else
-                {
-                    sbDesign.Append("<p style='color: #1a202c;'>Congratulations, and welcome to the <b style='color: #c62828;'>Let's Help Leadership Team</b>!</p>");
-                    sbDesign.Append("<p>Thank you for stepping forward to make a difference. By becoming a Let's Help Leader, you've joined a community of volunteers committed to creating awareness, encouraging blood donation, and helping save lives.</p>");
-                    
-                    sbDesign.Append("<div style='background-color: #fff5f5; border-left: 4px solid #e53e3e; padding: 18px 22px; border-radius: 8px; margin: 24px 0;'>");
-                    sbDesign.Append("<p style='margin: 0 0 10px 0; font-weight: bold; color: #9b2c2c; font-size: 16px;'>As a Leader, you can:</p>");
-                    sbDesign.Append("<ul style='margin: 0 0 18px 0; padding-left: 20px; color: #4a5568; line-height: 1.6;'>");
-                    sbDesign.Append("<li style='margin-bottom: 8px;'>Register blood donors who may not be able to use the app themselves.</li>");
-                    sbDesign.Append("<li style='margin-bottom: 8px;'>Organize blood donation awareness presentations in schools, colleges, and communities.</li>");
-                    sbDesign.Append("<li style='margin-bottom: 8px;'>Guide and inspire others to become regular blood donors.</li>");
-                    sbDesign.Append("<li style='margin-bottom: 8px;'>Spread awareness using our official brochures, banners, and social media materials.</li>");
-                    sbDesign.Append("<li style='margin-bottom: 0;'>Help build a stronger and more connected donor network in your community.</li>");
+                    sbDesign.Append("<p style=\"margin: 0 0 16px 0;\">Welcome to the <strong>Let's Help Foundation</strong> family!</p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 16px 0;\">Thank you for registering as a blood donor. Your decision to step forward can bring hope to someone in need. By joining this community, you are contributing towards building a future where no one suffers due to the unavailability of blood.</p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 12px 0;\"><strong>Getting Started</strong></p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 16px 0;\">As a registered donor, you can receive notifications whenever a blood request matches your blood group and location, keep your donation status updated, and inspire others to become blood donors.</p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 12px 0;\"><strong>Your Welcome Attachments</strong></p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 12px 0;\">We've attached two documents to help you get started:</p>");
+                    sbDesign.Append("<ol style=\"margin: 0 0 16px 0; padding-left: 28px;\">");
+                    sbDesign.Append("<li style=\"margin: 0 0 10px 0;\"><strong>Welcome &amp; Referral Card:</strong> Your personalized membership card featuring your Member ID and referral QR code. Share it with your friends and family, post it as your WhatsApp Status, or share it on LinkedIn to encourage others to join.</li>");
+                    sbDesign.Append("<li style=\"margin: 0;\"><strong>Let's Help App Guide:</strong> A guide explaining the app's features and how to make the most of the platform.</li>");
+                    sbDesign.Append("</ol>");
+                    sbDesign.Append("<p style=\"margin: 0 0 12px 0;\"><strong>Show Your Association on LinkedIn</strong></p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 12px 0;\">We encourage you to showcase your association with Let's Help Foundation by adding an ongoing project to your LinkedIn profile.</p>");
+                    sbDesign.Append("<ul style=\"margin: 0 0 16px 0; padding-left: 28px;\">");
+                    sbDesign.Append("<li style=\"margin: 0 0 8px 0;\"><strong>Project Title:</strong> Supporting the Let's Help Blood Donor Community</li>");
+                    sbDesign.Append("<li style=\"margin: 0 0 8px 0;\"><strong>Organization:</strong> Let's Help Foundation</li>");
+                    sbDesign.Append("<li style=\"margin: 0 0 8px 0;\"><strong>Start Date:</strong> Your app registration date</li>");
+                    sbDesign.Append("<li style=\"margin: 0;\"><strong>End Date:</strong> Present</li>");
                     sbDesign.Append("</ul>");
-
-                    sbDesign.Append("<p style='margin: 18px 0 10px 0; font-weight: bold; color: #1a202c; font-size: 15px; border-top: 1px solid #fed7d7; padding-top: 14px;'>To help you get started, we've attached the following:</p>");
-                    sbDesign.Append("<p style='margin: 8px 0; color: #2d3748;'>📌 <b>Leader ID Card</b> – Your official Let's Help Leader identification.</p>");
-                    sbDesign.Append("<p style='margin: 8px 0; color: #2d3748;'>📘 <b>Leader Guide</b> – Everything you need to know about your role, responsibilities, and the Leader features available in the app.</p>");
-                    sbDesign.Append("<p style='margin: 8px 0 0 0; color: #2d3748;'>🖼️ <b>Awareness Card</b> – A ready-to-share digital card that you can share with your family, friends, colleagues, and social networks to inspire more people to join our mission.</p>");
-                    sbDesign.Append("</div>");
-                }
-
-                if (isDonor)
-                {
-                    sbDesign.Append("<p>Every donor is a lifesaver, and every donation counts. We are immensely grateful to have you with us on this noble mission.</p>");
-                    sbDesign.Append("<p>Thank you once again for your commitment to saving lives.</p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 16px 0;\">Search for <strong>Let's Help Foundation</strong> on LinkedIn and associate it with your project.</p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 16px 0;\">Thank you for being part of this meaningful mission. Every donor matters, and every effort counts.</p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 24px 0;\"><strong>Let's build a future where no one has to wait for blood.</strong></p>");
                 }
                 else
                 {
-                    sbDesign.Append("<p>Every person you educate, every donor you register, and every awareness session you organize has the potential to save lives. Together, we can ensure that no one suffers due to the unavailability of blood.</p>");
-                    sbDesign.Append("<p>Thank you once again for becoming a Let's Help Leader. We look forward to seeing the positive impact you'll create.</p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 16px 0;\">Congratulations, and welcome to the <strong>Let's Help Leadership Team!</strong></p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 16px 0;\">Thank you for stepping forward to make a difference. By becoming a Let's Help Leader, you've joined a community committed to creating awareness, encouraging voluntary blood donation, and helping save lives.</p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 12px 0;\"><strong>As a Let's Help Leader, you can:</strong></p>");
+                    sbDesign.Append("<ul style=\"margin: 0 0 16px 0; padding-left: 28px;\">");
+                    sbDesign.Append("<li style=\"margin: 0 0 8px 0;\">Organize blood donation awareness presentations in schools, colleges, organizations, and communities.</li>");
+                    sbDesign.Append("<li style=\"margin: 0 0 8px 0;\">Personally deliver awareness presentations to educate and encourage people to become blood donors.</li>");
+                    sbDesign.Append("<li style=\"margin: 0 0 8px 0;\">Register blood donors who may not be able to use the app themselves.</li>");
+                    sbDesign.Append("<li style=\"margin: 0;\">Spread awareness using our official brochures, banners, videos, and social media materials.</li>");
+                    sbDesign.Append("</ul>");
+                    sbDesign.Append("<p style=\"margin: 0 0 12px 0;\"><strong>To help you get started, we've attached the following:</strong></p>");
+                    sbDesign.Append("<ul style=\"margin: 0 0 16px 0; padding-left: 28px;\">");
+                    sbDesign.Append("<li style=\"margin: 0 0 8px 0;\"><strong>Welcome &amp; Referral Card</strong> &ndash; Your personalized membership card featuring your Member ID and referral QR code. Share it on your WhatsApp Status, in WhatsApp groups, with friends and family, colleagues, and across your social media platforms to spread awareness and encourage more people to join the Let's Help community.</li>");
+                    sbDesign.Append("<li style=\"margin: 0 0 8px 0;\"><strong>Leader ID Card</strong> &ndash; Your official identification as a Let's Help Leader.</li>");
+                    sbDesign.Append("<li style=\"margin: 0;\"><strong>Leader Guide</strong> &ndash; A guide explaining your role, responsibilities, and the Leader features available in the app.</li>");
+                    sbDesign.Append("</ul>");
+                    sbDesign.Append("<p style=\"margin: 0 0 12px 0;\"><strong>Update Your LinkedIn Profile</strong></p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 12px 0;\">We encourage you to showcase your association with Let's Help Foundation on LinkedIn by adding it under <strong>Volunteer Experience</strong>.</p>");
+                    sbDesign.Append("<ul style=\"margin: 0 0 16px 0; padding-left: 28px;\">");
+                    sbDesign.Append("<li style=\"margin: 0 0 8px 0;\"><strong>Title:</strong> Let's Help Leader</li>");
+                    sbDesign.Append("<li style=\"margin: 0 0 8px 0;\"><strong>Organization:</strong> Let's Help Foundation</li>");
+                    sbDesign.Append("<li style=\"margin: 0 0 8px 0;\"><strong>Start Date:</strong> Your date of joining</li>");
+                    sbDesign.Append("<li style=\"margin: 0;\"><strong>End Date:</strong> Present</li>");
+                    sbDesign.Append("</ul>");
+                    sbDesign.Append("<p style=\"margin: 0 0 16px 0;\">Search for <strong>Let's Help Foundation</strong> on LinkedIn and add your association to your profile.</p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 16px 0;\">Every person you reach, every donor you register, and every awareness presentation you deliver can make a difference.</p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 16px 0;\">Thank you once again for becoming a Let's Help Leader. We look forward to the positive impact you'll create.</p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 24px 0;\"><strong>Together, let's build a future where no one has to wait for blood.</strong></p>");
                 }
 
-                if (isLeader)
-                {
-                    sbDesign.Append("<p style='font-size: 13px; color: #718096; margin-top: 20px;'><i>(Please find your official Welcome Membership Card, Leader ID Cards, and Leader Guide attached to this email.)</i></p>");
-                }
-                else
-                {
-                    sbDesign.Append("<p style='font-size: 13px; color: #718096; margin-top: 20px;'><i>(Please find your official Welcome Membership Card attached to this email.)</i></p>");
-                }
-
-                // Sign-off
-                sbDesign.Append("<div style='margin-top: 25px; padding-top: 18px; border-top: 1px solid #edf2f7;'>");
-                sbDesign.Append("<p style='margin: 0; color: #718096; font-size: 14px;'>Warm regards,</p>");
-                sbDesign.Append("<p style='margin: 4px 0 0 0; font-size: 15px; font-weight: bold; color: #1a202c;'>RK</p>");
-                sbDesign.Append("<p style='margin: 2px 0 0 0; font-size: 13px; color: #e53e3e; font-weight: 600;'>Director, Let's Help Foundation</p>");
-                sbDesign.Append("<p style='margin: 2px 0 0 0; font-size: 12px; color: #a0aec0;'>Together for a Noble Cause</p>");
-                sbDesign.Append("<div style='margin-top: 10px;'><img src='https://letshelp.in/webservices/Image/logo.png' alt='Let&apos;s Help Foundation' style='height: 38px; width: auto; display: block;' /></div>");
+                sbDesign.Append("<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse: collapse; margin-top: 8px;\">");
+                sbDesign.Append("<tr>");
+                sbDesign.Append("<td style=\"padding: 0 16px 0 0; vertical-align: middle;\">");
+                sbDesign.Append($"<img src=\"{logoSrc}\" alt=\"Let's Help\" width=\"110\" height=\"76\" style=\"width: 110px; height: 76px; display: block; border: 0;\" />");
+                sbDesign.Append("</td>");
+                sbDesign.Append("<td style=\"border-left: 2px solid #d32f2f; padding: 2px 0 2px 16px; vertical-align: middle; font-family: Arial, Helvetica, sans-serif;\">");
+                sbDesign.Append("<div style=\"margin: 0 0 2px 0; font-size: 13px; color: #6b7280; line-height: 1.4;\">Warm regards,</div>");
+                sbDesign.Append("<div style=\"margin: 0 0 3px 0; font-size: 17px; font-weight: 700; color: #1f2937; line-height: 1.3;\">RK</div>");
+                sbDesign.Append("<div style=\"margin: 0 0 3px 0; font-size: 13px; font-weight: 700; color: #d32f2f; line-height: 1.3;\">Director</div>");
+                sbDesign.Append("<div style=\"margin: 0; font-size: 15px; font-weight: 700; color: #1f2937; line-height: 1.3;\">Let's Help Foundation</div>");
+                sbDesign.Append("</td>");
+                sbDesign.Append("</tr>");
+                sbDesign.Append("</table>");
                 sbDesign.Append("</div>");
-
-                sbDesign.Append("</td></tr>");
-
-                // Footer
-                sbDesign.Append("<tr><td style='background-color: #f7fafc; padding: 20px 35px; text-align: center; border-top: 1px solid #edf2f7; font-size: 12px; color: #a0aec0;'>");
-                sbDesign.Append("<p style='margin: 0;'>© " + DateTime.Now.Year + " Let's Help Foundation. All rights reserved.</p>");
-                sbDesign.Append("<p style='margin: 4px 0 0 0;'>Website: <a href='https://letshelp.in' style='color: #e53e3e; text-decoration: none;'>letshelp.in</a></p>");
-                sbDesign.Append("</td></tr>");
-
-                sbDesign.Append("</table></td></tr></table></body></html>");
+                sbDesign.Append("</body>");
+                sbDesign.Append("</html>");
 
                 List<SmtpDetails> listsmtpdetails = GetMailsmtpdetails();
                 if (listsmtpdetails == null || listsmtpdetails.Count == 0)
@@ -1329,7 +1274,7 @@ namespace BloodGroupApi.Models
 
                 MailMessage mail = new MailMessage();
                 mail.From = new MailAddress(smtpDetails.fromaddress, "Let's Help", Encoding.UTF8);
-                
+
                 if (!string.IsNullOrWhiteSpace(email) && email != "undefined")
                 {
                     mail.To.Add(email.Trim());
@@ -1340,140 +1285,166 @@ namespace BloodGroupApi.Models
                     throw new Exception("User email is missing");
                 }
 
-                mail.Subject = isDonor ? "Welcome to Let's Help Foundation - Thank You for Becoming a Donor!" : "Welcome to the Let's Help Leadership Team!";
+                mail.Subject = isDonor ? "Welcome to Let's Help Foundation!" : "Welcome to the Let's Help Leadership Team!";
                 mail.IsBodyHtml = true;
                 mail.Priority = MailPriority.High;
-                mail.Body = sbDesign.ToString();
                 mail.BodyEncoding = Encoding.UTF8;
 
-                // 1. Attach Welcome Card
-                if (imageBytes != null && imageBytes.Length > 0)
+                MemoryStream msLogo = null;
+                try
                 {
-                    MemoryStream msAttachment = new MemoryStream(imageBytes);
-                    mail.Attachments.Add(new Attachment(msAttachment, "Welcome_Card.png", "image/png"));
-                    SafeLogEmail($"[{DateTime.Now}] Attached Welcome_Card.png ({imageBytes.Length} bytes).\n");
-                }
-
-                // 2. If Leader (roleId == "4"), generate and attach Leader ID Cards (Front and Back)
-                if (isLeader)
-                {
-                    SafeLogEmail($"[{DateTime.Now}] Generating Leader ID Cards for Leader role...\n");
-                    List<string> cardNameParts = new List<string>();
-                    if (!string.IsNullOrWhiteSpace(firstName)) cardNameParts.Add(firstName.Trim());
-                    if (!string.IsNullOrWhiteSpace(middleName)) cardNameParts.Add(middleName.Trim());
-                    if (!string.IsNullOrWhiteSpace(surName)) cardNameParts.Add(surName.Trim());
-
-                    string cardFullName;
-                    if (cardNameParts.Count > 0)
+                    if (hasLocalLogo)
                     {
-                        cardFullName = string.Join(" ", cardNameParts);
-                    }
-                    else if (!string.IsNullOrWhiteSpace(fullName))
-                    {
-                        cardFullName = fullName.Trim();
+                        byte[] logoBytes = File.ReadAllBytes(logoPath);
+                        msLogo = new MemoryStream(logoBytes);
+                        AlternateView htmlView = AlternateView.CreateAlternateViewFromString(sbDesign.ToString(), Encoding.UTF8, MediaTypeNames.Text.Html);
+                        LinkedResource logoResource = new LinkedResource(msLogo, "image/png");
+                        logoResource.ContentId = "letshelplogo";
+                        logoResource.TransferEncoding = TransferEncoding.Base64;
+                        htmlView.LinkedResources.Add(logoResource);
+                        mail.AlternateViews.Add(htmlView);
                     }
                     else
                     {
-                        cardFullName = "Leader Member";
+                        mail.Body = sbDesign.ToString();
                     }
 
-                    string cardTitle = !string.IsNullOrWhiteSpace(title) ? title : "Community Leader";
-                    string cardBloodGroup = !string.IsNullOrWhiteSpace(bloodGroup) ? bloodGroup : "-";
-                    string cardPhone = !string.IsNullOrWhiteSpace(phoneNumber) ? phoneNumber : "-";
-
-                    byte[] frontBytes = GenerateLeaderIDCardFront(cardFullName, cardMemberId, cardTitle, cardBloodGroup, email, cardPhone, middleName, surName, firstName);
-                    if (frontBytes != null && frontBytes.Length > 0)
+                    // 1. Attach Welcome Card
+                    if (imageBytes != null && imageBytes.Length > 0)
                     {
-                        MemoryStream msFront = new MemoryStream(frontBytes);
-                        mail.Attachments.Add(new Attachment(msFront, "Leader_ID_Card_Front.png", "image/png"));
-                        SafeLogEmail($"[{DateTime.Now}] Successfully generated and attached Leader_ID_Card_Front.png ({frontBytes.Length} bytes).\n");
-                    }
-                    else
-                    {
-                        SafeLogEmail($"[{DateTime.Now}] WARNING: GenerateLeaderIDCardFront returned null or empty.\n");
+                        MemoryStream msAttachment = new MemoryStream(imageBytes);
+                        mail.Attachments.Add(new Attachment(msAttachment, "Welcome_Card.png", "image/png"));
+                        SafeLogEmail($"[{DateTime.Now}] Attached Welcome_Card.png ({imageBytes.Length} bytes).\n");
                     }
 
-                    byte[] backBytes = GenerateLeaderIDCardBack();
-                    if (backBytes != null && backBytes.Length > 0)
+                    // 2. If Leader (roleId == "4"), generate and attach Leader ID Cards (Front and Back)
+                    if (isLeader)
                     {
-                        MemoryStream msBack = new MemoryStream(backBytes);
-                        mail.Attachments.Add(new Attachment(msBack, "Leader_ID_Card_Back.png", "image/png"));
-                        SafeLogEmail($"[{DateTime.Now}] Successfully generated and attached Leader_ID_Card_Back.png ({backBytes.Length} bytes).\n");
-                    }
-                    else
-                    {
-                        SafeLogEmail($"[{DateTime.Now}] WARNING: GenerateLeaderIDCardBack returned null or empty.\n");
-                    }
+                        SafeLogEmail($"[{DateTime.Now}] Generating Leader ID Cards for Leader role...\n");
+                        List<string> cardNameParts = new List<string>();
+                        if (!string.IsNullOrWhiteSpace(firstName)) cardNameParts.Add(firstName.Trim());
+                        if (!string.IsNullOrWhiteSpace(middleName)) cardNameParts.Add(middleName.Trim());
+                        if (!string.IsNullOrWhiteSpace(surName)) cardNameParts.Add(surName.Trim());
 
-                    // Attach LeaderGuide.pdf
-                    try
-                    {
-                        string leaderGuidePath = GetAssetFilePath("LeaderGuide.pdf");
-                        if (!string.IsNullOrEmpty(leaderGuidePath) && File.Exists(leaderGuidePath))
+                        string cardFullName;
+                        if (cardNameParts.Count > 0)
                         {
-                            byte[] pdfBytes = File.ReadAllBytes(leaderGuidePath);
-                            if (pdfBytes != null && pdfBytes.Length > 0)
-                            {
-                                MemoryStream msPdf = new MemoryStream(pdfBytes);
-                                mail.Attachments.Add(new Attachment(msPdf, "LeaderGuide.pdf", "application/pdf"));
-                                SafeLogEmail($"[{DateTime.Now}] Successfully attached LeaderGuide.pdf ({pdfBytes.Length} bytes).\n");
-                            }
+                            cardFullName = string.Join(" ", cardNameParts);
+                        }
+                        else if (!string.IsNullOrWhiteSpace(fullName))
+                        {
+                            cardFullName = fullName.Trim();
                         }
                         else
                         {
-                            SafeLogEmail($"[{DateTime.Now}] WARNING: LeaderGuide.pdf file not found.\n");
-                        }
-                    }
-                    catch (Exception exPdf)
-                    {
-                        SafeLogEmail($"[{DateTime.Now}] LeaderGuide.pdf file not found: {exPdf.Message}\n");
-                    }
-
-                }
-
-                // 3. If Donor (roleId == "2"), attach APPGuide.pdf
-                if (isDonor)
-                {
-                    try
-                    {
-                        string appGuidePath = GetAssetFilePath("APPGuide.pdf");
-                        if (string.IsNullOrEmpty(appGuidePath) || !File.Exists(appGuidePath))
-                        {
-                            appGuidePath = GetAssetFilePath("APPGuide");
+                            cardFullName = "Leader Member";
                         }
 
-                        if (!string.IsNullOrEmpty(appGuidePath) && File.Exists(appGuidePath))
+                        string cardTitle = !string.IsNullOrWhiteSpace(title) ? title : "Community Leader";
+                        string cardBloodGroup = !string.IsNullOrWhiteSpace(bloodGroup) ? bloodGroup : "-";
+                        string cardPhone = !string.IsNullOrWhiteSpace(phoneNumber) ? phoneNumber : "-";
+
+                        byte[] frontBytes = GenerateLeaderIDCardFront(cardFullName, cardMemberId, cardTitle, cardBloodGroup, email, cardPhone, middleName, surName, firstName);
+                        if (frontBytes != null && frontBytes.Length > 0)
                         {
-                            byte[] pdfBytes = File.ReadAllBytes(appGuidePath);
-                            if (pdfBytes != null && pdfBytes.Length > 0)
-                            {
-                                MemoryStream msPdf = new MemoryStream(pdfBytes);
-                                mail.Attachments.Add(new Attachment(msPdf, "APPGuide.pdf", "application/pdf"));
-                                SafeLogEmail($"[{DateTime.Now}] Successfully attached APPGuide.pdf ({pdfBytes.Length} bytes).\n");
-                            }
+                            MemoryStream msFront = new MemoryStream(frontBytes);
+                            mail.Attachments.Add(new Attachment(msFront, "Leader_ID_Card_Front.png", "image/png"));
+                            SafeLogEmail($"[{DateTime.Now}] Successfully generated and attached Leader_ID_Card_Front.png ({frontBytes.Length} bytes).\n");
                         }
                         else
                         {
-                            SafeLogEmail($"[{DateTime.Now}] WARNING: APPGuide.pdf file not found.\n");
+                            SafeLogEmail($"[{DateTime.Now}] WARNING: GenerateLeaderIDCardFront returned null or empty.\n");
+                        }
+
+                        byte[] backBytes = GenerateLeaderIDCardBack();
+                        if (backBytes != null && backBytes.Length > 0)
+                        {
+                            MemoryStream msBack = new MemoryStream(backBytes);
+                            mail.Attachments.Add(new Attachment(msBack, "Leader_ID_Card_Back.png", "image/png"));
+                            SafeLogEmail($"[{DateTime.Now}] Successfully generated and attached Leader_ID_Card_Back.png ({backBytes.Length} bytes).\n");
+                        }
+                        else
+                        {
+                            SafeLogEmail($"[{DateTime.Now}] WARNING: GenerateLeaderIDCardBack returned null or empty.\n");
+                        }
+
+                        // Attach LeaderGuide.pdf
+                        try
+                        {
+                            string leaderGuidePath = GetAssetFilePath("LeaderGuide.pdf");
+                            if (!string.IsNullOrEmpty(leaderGuidePath) && File.Exists(leaderGuidePath))
+                            {
+                                byte[] pdfBytes = File.ReadAllBytes(leaderGuidePath);
+                                if (pdfBytes != null && pdfBytes.Length > 0)
+                                {
+                                    MemoryStream msPdf = new MemoryStream(pdfBytes);
+                                    mail.Attachments.Add(new Attachment(msPdf, "LeaderGuide.pdf", "application/pdf"));
+                                    SafeLogEmail($"[{DateTime.Now}] Successfully attached LeaderGuide.pdf ({pdfBytes.Length} bytes).\n");
+                                }
+                            }
+                            else
+                            {
+                                SafeLogEmail($"[{DateTime.Now}] WARNING: LeaderGuide.pdf file not found.\n");
+                            }
+                        }
+                        catch (Exception exPdf)
+                        {
+                            SafeLogEmail($"[{DateTime.Now}] LeaderGuide.pdf file not found: {exPdf.Message}\n");
+                        }
+
+                    }
+
+                    // 3. If Donor (roleId == "2"), attach APPGuide.pdf
+                    if (isDonor)
+                    {
+                        try
+                        {
+                            string appGuidePath = GetAssetFilePath("APPGuide.pdf");
+                            if (string.IsNullOrEmpty(appGuidePath) || !File.Exists(appGuidePath))
+                            {
+                                appGuidePath = GetAssetFilePath("APPGuide");
+                            }
+
+                            if (!string.IsNullOrEmpty(appGuidePath) && File.Exists(appGuidePath))
+                            {
+                                byte[] pdfBytes = File.ReadAllBytes(appGuidePath);
+                                if (pdfBytes != null && pdfBytes.Length > 0)
+                                {
+                                    MemoryStream msPdf = new MemoryStream(pdfBytes);
+                                    mail.Attachments.Add(new Attachment(msPdf, "APPGuide.pdf", "application/pdf"));
+                                    SafeLogEmail($"[{DateTime.Now}] Successfully attached APPGuide.pdf ({pdfBytes.Length} bytes).\n");
+                                }
+                            }
+                            else
+                            {
+                                SafeLogEmail($"[{DateTime.Now}] WARNING: APPGuide.pdf file not found.\n");
+                            }
+                        }
+                        catch (Exception exPdf)
+                        {
+                            SafeLogEmail($"[{DateTime.Now}] ERROR attaching APPGuide.pdf: {exPdf.Message}\n");
                         }
                     }
-                    catch (Exception exPdf)
+
+                    SafeLogEmail($"[{DateTime.Now}] Configuring SmtpClient...\n");
+                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12; // Ensure modern TLS is used
+                    SmtpClient smtp = new SmtpClient(smtpDetails.host);
+                    smtp.Port = smtpDetails.port;
+                    smtp.UseDefaultCredentials = false;
+                    smtp.Credentials = new NetworkCredential(smtpDetails.fromaddress, smtpDetails.frompassword);
+                    smtp.EnableSsl = (smtpDetails.enableSsl ?? true);
+
+                    SafeLogEmail($"[{DateTime.Now}] Attempting to send email via SMTP...\n");
+                    smtp.Send(mail);
+                    SafeLogEmail($"[{DateTime.Now}] Email sent successfully via SMTP!\n");
+                }
+                finally
+                {
+                    if (msLogo != null)
                     {
-                        SafeLogEmail($"[{DateTime.Now}] ERROR attaching APPGuide.pdf: {exPdf.Message}\n");
+                        msLogo.Dispose();
                     }
                 }
-
-                SafeLogEmail($"[{DateTime.Now}] Configuring SmtpClient...\n");
-                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12; // Ensure modern TLS is used
-                SmtpClient smtp = new SmtpClient(smtpDetails.host);
-                smtp.Port = smtpDetails.port;
-                smtp.UseDefaultCredentials = false;
-                smtp.Credentials = new NetworkCredential(smtpDetails.fromaddress, smtpDetails.frompassword);
-                smtp.EnableSsl = (smtpDetails.enableSsl ?? true);
-                
-                SafeLogEmail($"[{DateTime.Now}] Attempting to send email via SMTP...\n");
-                smtp.Send(mail);
-                SafeLogEmail($"[{DateTime.Now}] Email sent successfully via SMTP!\n");
 
                 if (imageBytes != null && imageBytes.Length > 0)
                 {
@@ -1532,72 +1503,127 @@ namespace BloodGroupApi.Models
             }
         }
 
+        //public string SendMail1CC(string Email, string sbDesign, string Subject, byte[] attachmentBytes)
+        //{
+        //    try
+        //    {
+        //        List<SmtpDetails> listsmtpdetails = GetMailsmtpdetails();
+        //        var smtpDetails = listsmtpdetails[0];
+
+        //        MailMessage mail = new MailMessage();
+
+        //        // FROM
+        //        mail.From = new MailAddress(
+        //            smtpDetails.fromaddress,
+        //            "Let's Help",
+        //            Encoding.UTF8
+        //        );
+
+        //        //User email
+        //        if (!string.IsNullOrWhiteSpace(Email) && Email != "undefined")
+        //        {
+        //            mail.To.Add(Email);
+        //        }
+        //        else
+        //        {
+        //            throw new Exception("User email is missing");
+        //        }
+
+        //        // Admin email
+        //        if (!string.IsNullOrWhiteSpace(smtpDetails.ToAddress))
+        //        {
+        //            mail.CC.Add(smtpDetails.ToAddress);
+        //        }
+
+        //        mail.Subject = Subject;
+        //        mail.IsBodyHtml = true;
+        //        mail.Body = sbDesign;
+        //        mail.BodyEncoding = Encoding.UTF8;
+        //        mail.Priority = MailPriority.High;
+
+        //        //Attach PDF
+        //        if (attachmentBytes != null && attachmentBytes.Length > 0)
+        //        {
+        //            MemoryStream ms = new MemoryStream(attachmentBytes);
+        //            mail.Attachments.Add(
+        //                new Attachment(ms, "BloodDonationCertificate.pdf", "application/pdf")
+        //            );
+        //        }
+        //        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls13;
+
+        //        using (SmtpClient client = new SmtpClient("smtp.gmail.com", 465))
+        //        {
+        //            client.EnableSsl = true;
+        //            client.UseDefaultCredentials = false;
+        //            client.Credentials = new NetworkCredential("admin@letshelp.in", "khcx ftr iuzi urte");
+        //            client.DeliveryMethod = SmtpDeliveryMethod.Network;
+        //            client.Send(mail);
+        //            return "SUCCESS";
+        //        }
+
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        throw ex;
+        //    }
+        //}
         public string SendMail1CC(string Email, string sbDesign, string Subject, byte[] attachmentBytes)
         {
             try
             {
                 List<SmtpDetails> listsmtpdetails = GetMailsmtpdetails();
                 var smtpDetails = listsmtpdetails[0];
-
-                MailMessage mail = new MailMessage();
-
-                // FROM
-                mail.From = new MailAddress(
-                    smtpDetails.fromaddress,
-                    "Let's Help",
-                    Encoding.UTF8
-                );
-
-                //User email
-                if (!string.IsNullOrWhiteSpace(Email) && Email != "undefined")
+                using (MailMessage mail = new MailMessage())
                 {
-                    mail.To.Add(Email);
+                    // FROM
+                    mail.From = new MailAddress(smtpDetails.fromaddress, "Let's Help", Encoding.UTF8);
+                    // USER EMAIL
+                    if (!string.IsNullOrWhiteSpace(Email) &&
+                        Email != "undefined")
+                    {
+                        mail.To.Add(Email);
+                    }
+                    else
+                    {
+                        throw new Exception("User email is missing");
+                    }
+                    // ADMIN EMAIL - CC
+                    //if (!string.IsNullOrWhiteSpace(smtpDetails.ToAddress))
+                    //{
+                    //    mail.CC.Add(smtpDetails.ToAddress);
+                    //}
+
+                    mail.Subject = Subject;
+                    mail.IsBodyHtml = true;
+                    mail.Body = sbDesign;
+                    mail.BodyEncoding = Encoding.UTF8;
+                    mail.Priority = MailPriority.High;
+
+                    // PDF ATTACHMENT
+                    if (attachmentBytes != null &&
+                        attachmentBytes.Length > 0)
+                    {
+                        MemoryStream pdfStream = new MemoryStream(attachmentBytes);
+                        mail.Attachments.Add(new Attachment(pdfStream, "BloodDonationCertificate.pdf", "application/pdf")
+                        );
+                    }
+                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                    using (SmtpClient client = new SmtpClient(smtpDetails.host, 587))
+                    {
+                        client.EnableSsl = true;
+                        client.UseDefaultCredentials = false;
+                        client.Credentials = new NetworkCredential(smtpDetails.fromaddress, smtpDetails.frompassword);
+                        client.DeliveryMethod = SmtpDeliveryMethod.Network;
+                        client.Send(mail);
+                    }
+                    return "SUCCESS";
                 }
-                else
-                {
-                    throw new Exception("User email is missing");
-                }
-
-                // Admin email
-                if (!string.IsNullOrWhiteSpace(smtpDetails.ToAddress))
-                {
-                    mail.CC.Add(smtpDetails.ToAddress);
-                }
-
-                mail.Subject = Subject;
-                mail.IsBodyHtml = true;
-                mail.Body = sbDesign;
-                mail.BodyEncoding = Encoding.UTF8;
-                mail.Priority = MailPriority.High;
-
-                //Attach PDF
-                if (attachmentBytes != null && attachmentBytes.Length > 0)
-                {
-                    MemoryStream ms = new MemoryStream(attachmentBytes);
-                    mail.Attachments.Add(
-                        new Attachment(ms, "BloodDonationCertificate.pdf", "application/pdf")
-                    );
-                }
-
-                // SMTP
-                SmtpClient smtp = new SmtpClient(smtpDetails.host);
-                smtp.Port = smtpDetails.port;
-                smtp.UseDefaultCredentials = false;
-                smtp.Credentials = new NetworkCredential(
-                    smtpDetails.fromaddress,
-                    smtpDetails.frompassword
-                );
-                smtp.EnableSsl = true;
-
-                smtp.Send(mail);
-                return "SUCCESS";
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
         }
-
 
         #region Mail Template Design --upendra
         public dynamic mailTEMPLATE()
@@ -1661,110 +1687,28 @@ namespace BloodGroupApi.Models
         {
             try
             {
-                StringBuilder sbDesign = new StringBuilder();
-                var template = mailTEMPLATE();
-                var part1 = template.maildesignPart1;
-                var part2 = template.maildesignPart2;
-                var day = DateTime.Now.Day;
-                var Month = DateTime.Now.Month;
-                var year = DateTime.Now.Year;
-                var Hour = DateTime.Now.Hour;
-                var min = DateTime.Now.Minute;
-                var sec = DateTime.Now.Second;
-
+                StringBuilder sbContent = new StringBuilder();
                 for (int i = 0; i < Details1.Count; i++)
                 {
-                    sbDesign.Append($"Hello {Details1[i].FullName},");
-                    sbDesign.Append("<br/>");
-                    sbDesign.Append("<br/>");
-                    sbDesign.Append("<table>");
+                    sbContent.Append($"<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Dear {Details1[i].FullName},</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">We urgently need your help! Someone is in critical need of blood matching your blood group. Please review the details below:</p>");
+
+                    var items = new List<KeyValuePair<string, string>>
+                    {
+                        new KeyValuePair<string, string>("Contact Person", Details1[i].ContactPerson),
+                        new KeyValuePair<string, string>("Mobile", Details1[i].ContactMobile),
+                        new KeyValuePair<string, string>("Hospital", $"{Details1[i].HsptName}, {Details1[i].HospitalAddress}<br/>{Details1[i].StateName} {Details1[i].CityName} {Details1[i].DistrictName} {Details1[i].Pincode}"),
+                        new KeyValuePair<string, string>("Blood Group", Details1[i].BLGName),
+                        new KeyValuePair<string, string>("Units of Blood", Details1[i].unitsofblood)
+                    };
+                    sbContent.Append(BuildDataTable(items));
+                    sbContent.Append("<p style=\"margin: 16px 0 0 0; line-height: 1.6; color: #b91c1c; font-weight: 600;\">Please call the contact number as soon as possible.</p>");
+                    sbContent.Append("<p style=\"margin: 8px 0 0 0; line-height: 1.6; color: #374151;\">Thank you for your altruistic act and willingness to save lives!</p>");
                 }
 
-
-
-                sbDesign.Append("<table style=\"border-collapse: collapse;\">");
-
-                // Loop through Details1 to generate table rows
-                for (int i = 0; i < Details1.Count; i++)
-                {
-                    sbDesign.Append("<tr>");
-
-                    // Contact Person
-                    sbDesign.Append("<th style=\"text-align: left; padding: 5px; font-weight: bold;\">Contact Person</th>");
-                    sbDesign.Append("<td style=\"text-align: left; padding: 5px; \">");
-                    sbDesign.Append(Details1[i].ContactPerson);
-                    sbDesign.Append("</td>");
-                    sbDesign.Append("</tr>");
-
-                    // Contact Mobile
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<th style=\"text-align: left; padding: 5px; font-weight: bold;\">Mobile</th>");
-                    sbDesign.Append("<td style=\"text-align: left; padding: 5px; \">");
-                    sbDesign.Append(Details1[i].ContactMobile);
-                    sbDesign.Append("</td>");
-                    sbDesign.Append("</tr>");
-                    // Hospital
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<th style=\"text-align: left; padding: 5px; font-weight: bold;\">Hospital</th>");
-                    sbDesign.Append("<td style=\"text-align: left; padding: 5px;\">");
-                    sbDesign.Append($"{Details1[i].HsptName},{Details1[i].HospitalAddress}<br>");
-                    sbDesign.Append($"{Details1[i].StateName} {Details1[i].CityName} {Details1[i].DistrictName} {Details1[i].Pincode}<br>");
-                    sbDesign.Append($" ");
-                    sbDesign.Append("</td>");
-                    sbDesign.Append("</tr>");
-
-                    // Blood Group
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<th style=\"text-align: left; padding: 5px; font-weight: bold;\">Blood Group</th>");
-                    sbDesign.Append("<td style=\"text-align: left; padding: 5px;\">");
-                    sbDesign.Append(Details1[i].BLGName);
-                    sbDesign.Append("</td>");
-                    sbDesign.Append("</tr>");
-                    // Units of Blood
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<th style=\"text-align: left; padding: 5px; font-weight: bold;\">Units of Blood</th>");
-                    sbDesign.Append("<td style=\"text-align: left; padding: 5px; \">");
-                    sbDesign.Append(Details1[i].unitsofblood);
-                    sbDesign.Append("</td>");
-                    sbDesign.Append("</tr>");
-
-
-                }
-
-                sbDesign.Append("</table>");
-
-
-
-
-
-                sbDesign.Append("</table>");
-                sbDesign.Append("<br/>");
-                sbDesign.Append("<br/>");
-                sbDesign.Append("Please call the contact number as soon as possible.");
-                sbDesign.Append("<br/>");
-
-                sbDesign.Append("<br/>");
-                sbDesign.Append("<table>");
-                sbDesign.Append("<tbody>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.5px;padding-top: 2%;\">" + " " + "Thank you for your altruistic act!</td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;\">" + " " + "Best Regards,</td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;text-transform: uppercase;font-size: 14px;font-weight: bold;\">" + " " + "Let's Help</td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "https://letshelp.breakingindiaapp.com");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("</tbody>");
-                sbDesign.Append("</table>");
-
-
+                string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Urgent Blood Request");
                 string Subject = "We urgently need your help! Please consider donating blood to save a life.";
-                SendMail1CCC(Details1[0].Email, sbDesign.ToString(), Subject);
-
+                SendMail1CCC(Details1[0].Email, bodyHtml, Subject);
 
                 return "Success";
             }
@@ -1775,9 +1719,6 @@ namespace BloodGroupApi.Models
 
                 throw ex;
             }
-
-
-
         }
 
         public dynamic SendCertificate(List<Doners> Details1, string baseurl)
@@ -1816,7 +1757,7 @@ namespace BloodGroupApi.Models
                     // ===== TEXT COLOR =====
                     BaseColor appreciationColor = new BaseColor(80, 80, 80);
 
-                    
+
                     float pageWidth = pdfDoc.PageSize.Width;
 
                     // Approx left design (ribbon) width → adjust once and keep
@@ -1825,8 +1766,10 @@ namespace BloodGroupApi.Models
                     // Calculate usable width center
                     float visualCenterX = leftDesignWidth + ((pageWidth - leftDesignWidth) / 2);
 
+                    //float nameY = 270;
+                    //string name = Details1[0].FullName;
                     float nameY = 270;
-                    string name = Details1[0].FullName;
+                    string name = $"{Details1[0].FullName} {Details1[0].MiddleName} {Details1[0].SurName}";
 
                     canvas.BeginText();
                     canvas.SetColorFill(appreciationColor);
@@ -1867,26 +1810,59 @@ namespace BloodGroupApi.Models
 
                 // ================= EMAIL BODY =================
                 StringBuilder sbDesign = new StringBuilder();
+                sbDesign.Append("<!DOCTYPE html>");
+                sbDesign.Append("<html lang=\"en\">");
+                sbDesign.Append("<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"></head>");
+                sbDesign.Append("<body style=\"margin: 0; padding: 0; background-color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
+                sbDesign.Append("<div style=\"padding: 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
 
                 for (int i = 0; i < Details1.Count; i++)
                 {
-                    sbDesign.Append($"Dear {Details1[i].FullName},<br/><br/>");
-                    sbDesign.Append("No words can truly express our gratitude for your selfless act of donating blood. ");
-                    sbDesign.Append("Your kindness goes beyond appreciation, it has the power to save lives.<br/><br/>");
-                    sbDesign.Append("We’re happy to let you know that your donation photo has been successfully approved. ");
-                    sbDesign.Append("Your certificate is attached, and the image has been added to your gallery.<br/><br/>");
-                    sbDesign.Append("We encourage you to proudly share your image and certificate across your social media handles ");
-                    sbDesign.Append("and on LinkedIn (you can also add the certificate to your profile). ");
-                    sbDesign.Append("This isn’t about showcasing, it’s about inspiring others to take that same lifesaving step and spread hope.<br/><br/>");
+                    sbDesign.Append($"<p style=\"margin: 0 0 16px 0;\">Dear {HttpUtility.HtmlEncode(Details1[i].FullName ?? string.Empty)},</p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 16px 0;\">No words can truly express our gratitude for your selfless act of donating blood. Your kindness goes beyond appreciation, it has the power to save lives.</p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 16px 0;\">We’re happy to let you know that your donation photo has been approved and the <strong>image</strong> has been <strong>added to your gallery</strong>.<br/>Your <strong>certificate</strong> is attached,</p>");
+                    sbDesign.Append("<p style=\"margin: 0 0 24px 0;\">We encourage you to proudly share your image and certificate across your social media handles and on LinkedIn (you can also add the certificate to your LinkedIn profile). This isn’t about showcasing, it’s about inspiring others to take that same lifesaving step and spread hope.</p>");
                 }
 
-                sbDesign.Append("With heartfelt thanks,<br/>");
-                sbDesign.Append("<b>Team Let's Help Foundation</b><br/>");
-                sbDesign.Append("<a href=\"https://letshelp.in\">https://letshelp.in</a><br/>");
+                var socialLinks = new[]
+                {
+                    new { Name = "Facebook", Url = "https://www.facebook.com/people/Lets-Help-Fdn/61591979917716/", IconUrl = "https://img.icons8.com/color/48/facebook-new.png" },
+                    new { Name = "Instagram", Url = "https://www.instagram.com/letshelp_fdn?mdxt=N2F0NjFpNmdyaXZ4", IconUrl = "https://img.icons8.com/color/48/instagram-new.png" },
+                    new { Name = "Threads", Url = "https://www.threads.com/@letshelp_fdn", IconUrl = "https://img.icons8.com/ios-filled/50/threads.png" },
+                    new { Name = "X (Twitter)", Url = "https://x.com/letshelp_Fdn", IconUrl = "https://img.icons8.com/color/48/twitterx.png" },
+                    new { Name = "LinkedIn", Url = "https://www.linkedin.com/company/letshelpfoundation/", IconUrl = "https://img.icons8.com/color/48/linkedin.png" }
+                };
+
+                sbDesign.Append("<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse: collapse; margin-top: 8px;\">");
+                sbDesign.Append("<tr>");
+                sbDesign.Append("<td style=\"padding: 0 16px 0 0; vertical-align: middle;\">");
+                sbDesign.Append("<img src=\"https://letshelp.in/webservices/Image/logo.png\" alt=\"Let's Help\" width=\"110\" height=\"76\" style=\"width: 110px; height: 76px; display: block; border: 0;\" />");
+                sbDesign.Append("</td>");
+                sbDesign.Append("<td style=\"border-left: 2px solid #d32f2f; padding: 2px 0 2px 16px; vertical-align: middle; font-family: Arial, Helvetica, sans-serif;\">");
+                sbDesign.Append("<div style=\"margin: 0 0 2px 0; font-size: 13px; color: #6b7280; line-height: 1.4;\">Warm regards,</div>");
+                sbDesign.Append("<div style=\"margin: 0 0 3px 0; font-size: 17px; font-weight: 700; color: #d32f2f; line-height: 1.3;\">Admin Team</div>");
+                sbDesign.Append("<div style=\"margin: 0 0 8px 0; font-size: 14px; font-weight: 700; color: #1f2937; line-height: 1.3;\">Let's Help Foundation</div>");
+                sbDesign.Append("<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse: collapse;\"><tr>");
+                for (int s = 0; s < socialLinks.Length; s++)
+                {
+                    string padRight = (s < socialLinks.Length - 1) ? "6px" : "0";
+                    sbDesign.Append($"<td style=\"padding-right: {padRight}; vertical-align: middle;\">");
+                    sbDesign.Append($"<a href=\"{socialLinks[s].Url}\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"{socialLinks[s].Name}\" aria-label=\"{socialLinks[s].Name}\" style=\"display: inline-block; text-decoration: none; border: 0;\">");
+                    sbDesign.Append($"<img src=\"{socialLinks[s].IconUrl}\" alt=\"{socialLinks[s].Name}\" width=\"20\" height=\"20\" style=\"width: 20px; height: 20px; display: block; border: 0;\" />");
+                    sbDesign.Append("</a>");
+                    sbDesign.Append("</td>");
+                }
+                sbDesign.Append("</tr></table>");
+                sbDesign.Append("</td>");
+                sbDesign.Append("</tr>");
+                sbDesign.Append("</table>");
+                sbDesign.Append("</div>");
+                sbDesign.Append("</body>");
+                sbDesign.Append("</html>");
 
                 string subject =
-                    $"You’re a Saviour! Your Blood Donation Certificate is Ready : Donation Date is " +
-                    $"{DateTime.Parse(Details1[0].Dateofservice):dd/MM/yyyy}";
+                    $"Thank You! Blood Donation Certificate: " +
+                    $"{DateTime.Parse(Details1[0].Dateofservice):dd-MM-yyyy}";
 
                 SendMail1CC(
                     Details1[0].Email,
@@ -1914,79 +1890,25 @@ namespace BloodGroupApi.Models
         {
             try
             {
-                StringBuilder sbDesign = new StringBuilder();
-                var template = mailTEMPLATE();
-                var part1 = template.maildesignPart1;
-                var part2 = template.maildesignPart2;
-                var day = DateTime.Now.Day;
-                var Month = DateTime.Now.Month;
-                var year = DateTime.Now.Year;
-                var Hour = DateTime.Now.Hour;
-                var min = DateTime.Now.Minute;
-                var sec = DateTime.Now.Second;
-
+                StringBuilder sbContent = new StringBuilder();
                 for (int i = 0; i < Details1.Count; i++)
                 {
-                    sbDesign.Append($"Hello {Details1[i].FullName},");
-                    sbDesign.Append("<br/>");
-                    sbDesign.Append("<br/>");
-                    sbDesign.Append("<table>");
+                    sbContent.Append($"<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Dear {Details1[i].FullName},</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">Thank you for your participation and support. Please review the observation and remarks regarding your record below:</p>");
+
+                    var items = new List<KeyValuePair<string, string>>
+                    {
+                        new KeyValuePair<string, string>("Observation", Details1[i].Observation),
+                        new KeyValuePair<string, string>("Comments", Details1[i].Comments)
+                    };
+                    sbContent.Append(BuildDataTable(items));
+                    sbContent.Append("<p style=\"margin: 16px 0 0 0; line-height: 1.6; color: #374151;\">Please update your information on our website accordingly.</p>");
+                    sbContent.Append("<p style=\"margin: 8px 0 0 0; line-height: 1.6; color: #374151;\">Thank you for your noble support!</p>");
                 }
 
-
-
-                sbDesign.Append("<table style=\"border-collapse: collapse;\">");
-
-                // Loop through Details1 to generate table rows
-                for (int i = 0; i < Details1.Count; i++)
-                {
-                    sbDesign.Append("<tr>");
-
-                    // Contact Person
-                    sbDesign.Append("<th style=\"text-align: left; padding: 5px; font-weight: bold;\">Observation</th>");
-                    sbDesign.Append("<td style=\"text-align: left; padding: 5px;\">");
-                    sbDesign.Append(Details1[i].Observation);
-                    sbDesign.Append("</td>");
-                    sbDesign.Append("</tr>");
-
-                    // Contact Mobile
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<th style=\"text-align: left; padding: 5px; font-weight: bold;\">Comments</th>");
-                    sbDesign.Append("<td style=\"text-align: left; padding: 5px;\">");
-                    sbDesign.Append(Details1[i].Comments);
-                    sbDesign.Append("</td>");
-                    sbDesign.Append("</tr>");
-
-                }
-
-                sbDesign.Append("</table>");
-
-                sbDesign.Append("</table>");
-                sbDesign.Append("<br/>");
-                sbDesign.Append("<br/>");
-                sbDesign.Append("Please update your information on our website.");
-                sbDesign.Append("<br/>");
-
-                sbDesign.Append("<br/>");
-                sbDesign.Append("<table>");
-                sbDesign.Append("<tbody>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.5px;padding-top: 2%;\">" + " " + "Thank you for your altruistic act!</td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;\">" + " " + "Best Regards,</td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;text-transform: uppercase;font-size: 14px;font-weight: bold;\">" + " " + "Let's Help </td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "https://letshelp.breakingindiaapp.com");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("</tbody>");
-                sbDesign.Append("</table>");
-
+                string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Information Update");
                 string Subject = "Please update your information";
-                SendMail1CCC(Details1[0].Email, sbDesign.ToString(), Subject);
+                SendMail1CCC(Details1[0].Email, bodyHtml, Subject);
 
                 return "Success";
             }
@@ -1997,9 +1919,6 @@ namespace BloodGroupApi.Models
 
                 throw ex;
             }
-
-
-
         }
 
 
@@ -2007,54 +1926,17 @@ namespace BloodGroupApi.Models
         {
             try
             {
-                StringBuilder sbDesign = new StringBuilder();
-                var template = mailTEMPLATE();
-                var part1 = template.maildesignPart1;
-                var part2 = template.maildesignPart2;
-                var day = DateTime.Now.Day;
-                var Month = DateTime.Now.Month;
-                var year = DateTime.Now.Year;
-                var Hour = DateTime.Now.Hour;
-                var min = DateTime.Now.Minute;
-                var sec = DateTime.Now.Second;
-
+                StringBuilder sbContent = new StringBuilder();
                 for (int i = 0; i < Details1.Count; i++)
                 {
-                    sbDesign.Append($"Hello {Details1[i].FullName},");
-                    sbDesign.Append("<br/>");
-                    sbDesign.Append("<br/>");
-                    sbDesign.Append("<table>");
+                    sbContent.Append($"<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Dear {Details1[i].FullName},</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">If you're available, please reach out as someone is in urgent need of blood. Let's lend a helping hand.</p>");
+                    sbContent.Append("<p style=\"margin: 8px 0 0 0; line-height: 1.6; color: #374151;\">Thank you for your altruistic act and generous support!</p>");
                 }
 
-
-                sbDesign.Append("</table>");
-                sbDesign.Append("<br/>");
-                sbDesign.Append("<br/>");
-                sbDesign.Append("If you're available, please reach out as someone is in need of blood. Let's lend a helping hand.");
-                sbDesign.Append("<br/>");
-
-                sbDesign.Append("<br/>");
-                sbDesign.Append("<table>");
-                sbDesign.Append("<tbody>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.5px;padding-top: 2%;\">" + " " + "Thank you for your altruistic act!</td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;\">" + " " + "Best Regards,</td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;text-transform: uppercase;font-size: 14px;font-weight: bold;\">" + " " + "Let's Help</td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "https://letshelp.breakingindiaapp.com");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("</tbody>");
-                sbDesign.Append("</table>");
-
-
+                string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Urgent Need");
                 string Subject = "We urgently need blood! Please consider donating blood to save a life. | Let's help";
-                SendMail1CCC(Details1[0].Email, sbDesign.ToString(), Subject);
-
+                SendMail1CCC(Details1[0].Email, bodyHtml, Subject);
 
                 return "Success";
             }
@@ -2065,9 +1947,6 @@ namespace BloodGroupApi.Models
 
                 throw ex;
             }
-
-
-
         }
 
         #region RequestPresentationDetails --manohar
@@ -2083,83 +1962,29 @@ namespace BloodGroupApi.Models
                 a[0] = char.ToUpper(a[0]);
                 string CustomerName = new string(a);
                 {
+                    StringBuilder sbContent = new StringBuilder();
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Hello,</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">A request for a presentation has been submitted with the following details:</p>");
 
-                    sbDesign.Append("<table = '' style=\"width: 50%;border:none;font-family:poppins;background-color: rgba(0, 0, 0, 0.10196078431372549);padding:1%;line-height: 1.3;\">");
-                    sbDesign.Append("<tbody>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td  style=\"text-transform: capitalize;width: 30%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + "<strong>Name</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + "Mr/Ms." + CustomerName + "</td>");
-                    sbDesign.Append("</tr>");
+                    var items = new List<KeyValuePair<string, string>>
+                    {
+                        new KeyValuePair<string, string>("Name", CustomerName),
+                        new KeyValuePair<string, string>("Email", presentation[0].Email),
+                        new KeyValuePair<string, string>("Contact", presentation[0].Contact_number),
+                        new KeyValuePair<string, string>("Audience", presentation[0].Audiance),
+                        new KeyValuePair<string, string>("Venue", presentation[0].Venue_name),
+                        new KeyValuePair<string, string>("Mode", presentation[0].Mode),
+                        new KeyValuePair<string, string>("Address", presentation[0].Address)
+                    };
+                    sbContent.Append(BuildDataTable(items));
 
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 30%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Email</strong></td>");
-                    sbDesign.Append("<td style=\"font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + presentation[0].Email + "</td>");
-                    sbDesign.Append("</tr>");
+                    string replyUrl = baseurl + "api/BG/CustomerReplyingMail?EMaildetails=" + presentation[0].Email;
+                    sbContent.Append("<p style=\"margin: 20px 0 8px 0; line-height: 1.6; color: #374151;\">If you're interested, please send an email to the admin by clicking the button below:</p>");
+                    sbContent.Append(BuildActionButton(replyUrl, "Click here to Send"));
 
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Contact</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + "" + presentation[0].Contact_number + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Audience</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + "" + presentation[0].Audiance + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Venue</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + "" + presentation[0].Venue_name + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Mode</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + "" + presentation[0].Mode + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Address</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + "" + presentation[0].Address + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("</tbody>");
-                    sbDesign.Append("</table>");
-
-                    sbDesign.Append("<table = ''>");
-                    sbDesign.Append("<tbody>");
-                    sbDesign.Append("<tr>");
-
-                    sbDesign.Append("<br><br> If you're Interested, please send an email to the admin  : " + "<a href=" + baseurl + "/api/BG/CustomerReplyingMail?EMaildetails=" + presentation[0].Email + ">Click here to Send</a>");
-                    sbDesign.Append("<br><br>At Let's Help.<br><br><br><br></td></tr> ");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.5px;padding-top: 2%;\">" + " " + "Thank you, </td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;\">" + " " + "Regards, </td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #d7127b;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;text-transform: uppercase;font-size: 14px;font-weight: bold;\">" + " " + "Let's Help, </td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "Tel:6300127035</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "Email: info@letshelp.breakingindiaapp.com</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "https://letshelp.breakingindiaapp.com/</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("</tbody>");
-                    sbDesign.Append("</table>");
-
+                    string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Presentation Request");
                     var subject = "Request Presentation From Customer";
-                    var Mail = SendMail2(presentation[0].Email, sbDesign.ToString(), subject);
+                    var Mail = SendMail2(presentation[0].Email, bodyHtml, subject);
 
                     sbDesign.Clear();
                 }
@@ -2179,22 +2004,21 @@ namespace BloodGroupApi.Models
         {
             try
             {
-               
                 {
-                    sbDesign.Append("<table = '' style=\"width: 50%;border:none;font-family:poppins;background-color: rgba(0, 0, 0, 0.10196078431372549);padding:1%;line-height: 1.3;\">");
-                    sbDesign.Append("<tbody>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td  style=\"text-transform: capitalize;width: 30%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + "<strong>Mail</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + "" + EmailId + "</td>");
-                    sbDesign.Append("</tr>");
+                    StringBuilder sbContent = new StringBuilder();
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Hello,</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">A customer has responded with interest regarding the presentation:</p>");
 
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Message</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + "" + "Yes I Am Interseted For Presentation" + "</td>");
-                    sbDesign.Append("</tr>");
+                    var items = new List<KeyValuePair<string, string>>
+                    {
+                        new KeyValuePair<string, string>("Email", EmailId),
+                        new KeyValuePair<string, string>("Message", "Yes I Am Interested For Presentation")
+                    };
+                    sbContent.Append(BuildDataTable(items));
 
+                    string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Presentation Interest");
                     var subject = "Customer Intersted For Presentation ";
-                    var Mail = SendMail23(EmailId, sbDesign.ToString(), subject);
+                    var Mail = SendMail23(EmailId, bodyHtml, subject);
 
                     sbDesign.Clear();
                 }
@@ -2214,85 +2038,27 @@ namespace BloodGroupApi.Models
         {
             try
             {
-
                 // string baseurl = "https://localhost:44387/";
                 string baseurl = "https://letshelp.in/webservices/";
                 string baseurl1 = $"{baseurl}api/BG/Update_ActivateAccount?Email={EMail}";
 
-                sbDesign.Append("<table = '' style=\"width: 50%;border:none;font-family:poppins;background-color: rgba(0, 0, 0, 0.10196078431372549);padding:1%;line-height: 1.3;\">");
-                sbDesign.Append("<tbody>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td>" + "</td>");
-                sbDesign.Append("<td>" + "</td>");
-                sbDesign.Append("</tr>");
+                StringBuilder sbContent = new StringBuilder();
+                sbContent.Append("<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Hello,</p>");
+                sbContent.Append("<p style=\"margin: 0 0 12px 0; font-size: 16px; font-weight: 700; color: #d7127b;\">Welcome to the Blood Donors Army!</p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">You will only be able to keep your newly created account if you activate it. This ensures that the email address used belongs to you. If you don't activate your account, you'll be able to use it for two days before it is automatically deleted.</p>");
 
-                sbDesign.Append("</td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("</tbody>");
-                sbDesign.Append("</table>");
+                sbContent.Append(BuildActionButton(baseurl1, "Activate account"));
 
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td>" + "<b>Welcome to the Blood Donors Army!</b>" + "</td>" + "<br>");
-                sbDesign.Append("</tr>");
+                sbContent.Append("<div style=\"margin: 20px 0 0 0; padding: 14px; background-color: #f9fafb; border-radius: 6px; border: 1px solid #e5e7eb; font-size: 13px; color: #6b7280; line-height: 1.5;\">");
+                sbContent.Append("<p style=\"margin: 0 0 6px 0; font-weight: 600; color: #374151;\">Did not request this?</p>");
+                sbContent.Append("<p style=\"margin: 0;\">If you did not create an account on Let's Help, someone else may have entered your email address by mistake. You can safely ignore this message. However, since we've already gotten to know each other, we challenge you to become a blood donor! Thank you! See you at the donation!</p>");
+                sbContent.Append("</div>");
 
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td>" + "<p>You will only be able to keep the newly created account if you activate it. This way, " +
-                     "we know that the email address used belongs to you. If you don't activate your account, you'll be able to use it for" +
-                     " two days before it's automatically deleted</p>" + "</td>" + "<br>");
-                sbDesign.Append("</tr>");
-
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td>" + "<p>You don't know why you received this email? </p>" + " </td>");
-                sbDesign.Append("</tr>");
-
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td>" + "<p>Probably someone else created a Let's Help account with your email address. " +
-                      "Ignore this message and everything will be fine. However, since we've already gotten to know each other," +
-                      " we challenge you to become a blood donorl Thank you!See you at the donation!</p>" + " </td>" + "<br>");
-                sbDesign.Append("</tr>");
-
-
-                sbDesign.Append("<table = ''>");
-                sbDesign.Append("<tbody>");
-                sbDesign.Append("<tr>");
-
-                //sbDesign.Append("<td style=\"text-align:center\">" + "<a href=" + baseurl + "/api/BG/Update_ActivateAccount?Param=" + EMail + "style =\"display:inline-block; padding:10px 20px; font-size:16px; font-weight:bold; color:white; background-color:#007bff; border-radius:5px; text-decoration:none;\">" + "Activate account</a>" + "</td>");
-
-                // Construct the activation link
-                string activationUrl = $"{baseurl}api/BG/Update_ActivateAccount?email={EMail}";
-                sbDesign.Append("<p style=\"text-align:center\"><a href=\"" + baseurl1 + "\" style=\"display:inline-block; padding:10px 20px; font-size:16px; font-weight:bold; color:white; background-color:#007bff; border-radius:5px; text-decoration:none;\">Activate account</a></p>");
-
-
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.5px;padding-top: 2%;\">" + " " + "Thank you, </td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;\">" + " " + "Regards, </td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;color: #d7127b;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;text-transform: uppercase;font-size: 14px;font-weight: bold;\">" + " " + "Let's Help, </td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "");
-                sbDesign.Append("</tr>");
-
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "Tel:6300127035</td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "Email: info@letshelp.breakingindiaapp.com</td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("<tr>");
-                sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "https://letshelp.breakingindiaapp.com/</td>");
-                sbDesign.Append("</tr>");
-                sbDesign.Append("</tbody>");
-                sbDesign.Append("</table>");
-
+                string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Account Activation");
                 var subject = "Activation For A Blood Donation";
-                var Mail = SendMail2(EMail, sbDesign.ToString(), subject);
+                var Mail = SendMail2(EMail, bodyHtml, subject);
 
                 sbDesign.Clear();
-
 
                 return "SUCCESS";
             }
@@ -2310,20 +2076,20 @@ namespace BloodGroupApi.Models
             try
             {
                 {
-                    sbDesign.Append("<table = '' style=\"width: 50%;border:none;font-family:poppins;background-color: rgba(0, 0, 0, 0.10196078431372549);padding:1%;line-height: 1.3;\">");
-                    sbDesign.Append("<tbody>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td  style=\"text-transform: capitalize;width: 30%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + "<strong>Mail</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + "" + EmailId + "</td>");
-                    sbDesign.Append("</tr>");
+                    StringBuilder sbContent = new StringBuilder();
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Hello,</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">A customer has responded with interest regarding the presentation:</p>");
 
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Message</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + "" + "Yes I Am Interseted For Presentation" + "</td>");
-                    sbDesign.Append("</tr>");
+                    var items = new List<KeyValuePair<string, string>>
+                    {
+                        new KeyValuePair<string, string>("Email", EmailId),
+                        new KeyValuePair<string, string>("Message", "Yes I Am Interested For Presentation")
+                    };
+                    sbContent.Append(BuildDataTable(items));
 
+                    string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Presentation Approval");
                     var subject = "Customer Intersted For Presentation ";
-                    var Mail = SendMail23(EmailId, sbDesign.ToString(), subject);
+                    var Mail = SendMail23(EmailId, bodyHtml, subject);
 
                     sbDesign.Clear();
                 }
@@ -2338,7 +2104,6 @@ namespace BloodGroupApi.Models
         }
         #endregion
 
-
         #region Volunteer_mail_admin -- Asif
         public dynamic Volunteer_mail_admin(string admin)
         {
@@ -2352,68 +2117,13 @@ namespace BloodGroupApi.Models
                 a[0] = char.ToUpper(a[0]);
                 string CustomerName = new string(a);
 
-                StringBuilder sbDesign = new StringBuilder();
+                StringBuilder sbContent = new StringBuilder();
+                sbContent.Append($"<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Dear {CustomerName},</p>");
+                sbContent.Append($"<div style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">{adminreply[0].Message}</div>");
 
-                sbDesign.Append(@"
-<table width='100%' cellpadding='0' cellspacing='0' 
-       style='font-family:Poppins, Arial, sans-serif; background:#ffffff; padding:15px;'>
-
-  <tr>
-    <td style='font-size:14px; color:#000; padding-bottom:10px;'>
-      Hi " + CustomerName + @",
-    </td>
-  </tr>
-
-  <tr>
-    <td style='font-size:14px; color:#000; line-height:1.6; padding-bottom:15px;'>
-      " + adminreply[0].Message + @"
-    </td>
-  </tr>
-
-  <tr>
-    <td style='font-size:14px; color:#000; padding-top:10px;'>
-      Thank you,
-    </td>
-  </tr>
-
-  <tr>
-    <td style='font-size:14px; color:#000;'>
-      Regards,
-    </td>
-  </tr>
-
-  <tr>
-    <td style='font-size:14px; font-weight:bold; color:#d7127b; text-transform:uppercase;'>
-      LET'S HELP
-    </td>
-  </tr>
-
-  <tr>
-    <td style='font-size:13px; color:#000; padding-top:8px;'>
-      Tel: 8328609371
-    </td>
-  </tr>
-
-  <tr>
-    <td style='font-size:13px; color:#000;'>
-      Email: info@letshelp.breakingindiaapp.com
-    </td>
-  </tr>
-
-  <tr>
-    <td style='font-size:13px;'>
-      <a href='https://letshelp.in/' 
-         style='color:#1a73e8; text-decoration:none;'>
-        https://letshelp.in
-      </a>
-    </td>
-  </tr>
-
-</table>
-");
-
+                string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Leader Alert");
                 var subject = "Leaders Alert Message From Admin";
-                var Mail = SendMail(adminreply[0].Email, sbDesign.ToString(), subject);
+                var Mail = SendMail(adminreply[0].Email, bodyHtml, subject);
 
                 sbDesign.Clear();
 
@@ -2424,7 +2134,6 @@ namespace BloodGroupApi.Models
                 throw ex;
             }
         }
-
 
         #endregion
 
@@ -2440,153 +2149,44 @@ namespace BloodGroupApi.Models
                 a[0] = char.ToUpper(a[0]);
                 string CustomerName = new string(a);
                 {
-                    sbDesign.Append("<b style=\"text-transform: capitalize;width: 30%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + "Dear Let’s Help Foundation" + ",</b> <br /> <br />");
                     string timeText = Ticket[0].RequestTime != null
                         ? Convert.ToDateTime(Ticket[0].RequestTime).ToString("hh:mm tt")
                         : "--";
 
-                    sbDesign.Append(
-                        "<div style=\"font-size: 14px;font-family: poppins;letter-spacing: 0.5px;padding-bottom:10px\">" +
-                        "A blood request has been raised on " +
-                        Convert.ToDateTime(Ticket[0].BloodRequestDate).ToString("dd-MM-yyyy") +
-                        " at " + timeText +
-                        ", Kindly review and approve it at the earliest." +
-                        "</div>"
-                    );
+                    StringBuilder sbContent = new StringBuilder();
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Dear Let's Help Foundation,</p>");
+                    sbContent.Append($"<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">A blood request has been raised on <b>{Convert.ToDateTime(Ticket[0].BloodRequestDate).ToString("dd-MM-yyyy")}</b> at <b>{timeText}</b>. Kindly review and approve it at the earliest.</p>");
 
-                    // sbDesign.Append("<table = '' style=\"width: 50%;border:none;font-family:poppins;background-color: rgba(0, 0, 0, 0.10196078431372549);padding:1%;line-height: 1.3;\">");
-                    sbDesign.Append("<table>");
-                    sbDesign.Append("<tbody>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td  style=\"text-transform: capitalize;width: 30%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + "<strong>Patient Name</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + "" + Ticket[0].FullName + "</td>");
-                    sbDesign.Append("</tr>");
+                    var items = new List<KeyValuePair<string, string>>
+                    {
+                        new KeyValuePair<string, string>("Patient Name", Ticket[0].FullName),
+                        new KeyValuePair<string, string>("Attender Name", Ticket[0].ContactPerson),
+                        new KeyValuePair<string, string>("Attender Mobile", Ticket[0].ContactMobile),
+                        new KeyValuePair<string, string>("Email", Ticket[0].Email),
+                        new KeyValuePair<string, string>("Age", Ticket[0].Age),
+                        new KeyValuePair<string, string>("Gender", Ticket[0].Gender),
+                        new KeyValuePair<string, string>("Blood Group", Ticket[0].BLGName),
+                        //new KeyValuePair<string, string>("Units of Blood", Ticket[0].UnitsofBloodId),
+                        //new KeyValuePair<string, string>("Purpose", Ticket[0].Purpose),
+                        new KeyValuePair<string, string>("Hospital Name", Ticket[0].HospitalName),
+                        new KeyValuePair<string, string>("Hospital Address", Ticket[0].HospitalAddress),
+                        new KeyValuePair<string, string>("State Name", Ticket[0].StateName),
+                        new KeyValuePair<string, string>("District Name", Ticket[0].DistrictName),
+                        new KeyValuePair<string, string>("City Name", Ticket[0].CityName),
+                        new KeyValuePair<string, string>("Pincode", Ticket[0].Pincode),
+                        new KeyValuePair<string, string>("Blood Request Date", Convert.ToDateTime(Ticket[0].BloodRequestDate).ToString("dd-MM-yyyy")),
+                        new KeyValuePair<string, string>("Blood Request Time", Convert.ToDateTime(Ticket[0].RequestTime).ToString("hh:mm tt"))
+                    };
+                    sbContent.Append(BuildDataTable(items));
+                    sbContent.Append("<p style=\"margin: 16px 0 0 0; line-height: 1.6; color: #374151;\">Thank you for your noble commitment and timely support!</p>");
 
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td  style=\"text-transform: capitalize;width: 30%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + "<strong>Attender Name</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + "" + Ticket[0].ContactPerson + "</td>");
-                    sbDesign.Append("</tr>");
-
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 30%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Attender Mobile</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + Ticket[0].ContactMobile + "</td>");
-                    sbDesign.Append("</tr>");
-
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 30%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Email</strong></td>");
-                    sbDesign.Append("<td style=\"font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].Email + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 30%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Age</strong></td>");
-                    sbDesign.Append("<td style=\"font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].Age + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Gender</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].Gender + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Blood Group</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].BLGName + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Units of Blood</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].UnitsofBloodId + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Purpose</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].Purpose + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Hospital Name</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].HospitalName + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Hospital Address</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].HospitalAddress + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>State Name</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].StateName + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>District Name</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].DistrictName + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>City Name</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].CityName + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Pincode</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].Pincode + "</td>");
-                    sbDesign.Append("</tr>");
-
-                   
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" +
-                                    "<strong>BloodRequest Date</strong></td>");
-                    sbDesign.Append("<td style=\"font-size: 14px;font-family: poppins;color: #000;\">" +
-                                    Convert.ToDateTime(Ticket[0].BloodRequestDate).ToString("dd-MM-yyyy") +
-                                    "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;\">" +
-                                    "<strong>Blood Request Time</strong></td>");
-                    sbDesign.Append("<td style=\"font-size: 14px;font-family: poppins;color: #000;\">" +
-                                    Convert.ToDateTime(Ticket[0].RequestTime).ToString("hh:mm tt") +
-                                    "</td>");
-                    sbDesign.Append("</tr>");
-
-
-
-
-                    sbDesign.Append("</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("</tbody>");
-                    sbDesign.Append("</table>");
-
-                    sbDesign.Append("<br/>");
-                    sbDesign.Append("<table>");
-                    sbDesign.Append("<tbody>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.5px;padding-top: 2%;\">" + " " + "Thank you for your altruistic act!</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;\">" + " " + "Best Regards,</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;text-transform: uppercase;font-size: 14px;font-weight: bold;\">" + " " + "Let's Help</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "https://letshelp.breakingindiaapp.com");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("</tbody>");
-                    sbDesign.Append("</table>");
-
-
-
+                    string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Blood Post Approval");
                     string Subject = $"Request for Blood Post Approval | {Ticket[0].FullName} | {Ticket[0].ContactMobile} | {DateTime.Now:dd-MMM-yyyy hh:mm tt}";
 
-                    SendMail1CCC(Ticket[0].Email, sbDesign.ToString(), Subject);
-
+                    SendMail1CCC(Ticket[0].Email, bodyHtml, Subject);
 
                     sbDesign.Clear();
                 }
-
 
                 return "SUCCESS";
             }
@@ -2607,104 +2207,63 @@ namespace BloodGroupApi.Models
             try
             {
                 List<Doners> Ticket = new JavaScriptSerializer().Deserialize<List<Doners>>(Email);
-                string str = Ticket[0].FullName;
-                char[] a = str.ToCharArray();
-                a[0] = char.ToUpper(a[0]);
-                string CustomerName = new string(a);
+                string str = Ticket[0].FullName ?? string.Empty;
+                string CustomerName = str;
+                if (!string.IsNullOrWhiteSpace(str))
                 {
-                    sbDesign.Append("<style>");
-                    sbDesign.Append("@media (max-width: 600px) {");
-                    sbDesign.Append("body { padding: 20px; }"); // Adjust the padding value as needed
-                    sbDesign.Append(".nowrap { white-space: nowrap; }"); // Add this line for nowrap class
+                    char[] a = str.Trim().ToCharArray();
+                    a[0] = char.ToUpper(a[0]);
+                    CustomerName = new string(a);
+                }
 
-                    sbDesign.Append(".responsive-table { width: 50% !important; margin-left: 0 !important; }");
+                string donationDate = !string.IsNullOrWhiteSpace(Ticket[0].Dateofservice)
+                    ? Ticket[0].Dateofservice.Trim()
+                    : string.Empty;
+                string hospitalName = !string.IsNullOrWhiteSpace(Ticket[0].HospitalName)
+                    ? Ticket[0].HospitalName.Trim()
+                    : (!string.IsNullOrWhiteSpace(Ticket[0].HsptName) ? Ticket[0].HsptName.Trim() : string.Empty);
 
-                    sbDesign.Append("}");
-                    sbDesign.Append("</style>");
+                string location = !string.IsNullOrWhiteSpace(Ticket[0].HospitalAddress)
+                    ? Ticket[0].HospitalAddress.Trim()
+                    : string.Join(", ", new[] { Ticket[0].CityName, Ticket[0].DistrictName, Ticket[0].StateName }
+                        .Where(x => !string.IsNullOrWhiteSpace(x))
+                        .Select(x => x.Trim()));
 
-                    sbDesign.Append("<b style=\"text-transform: capitalize;width: 30%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + "Hello" + ",</b> <br /> <br />");
-                    sbDesign.Append("<div style=\"font-size: 14px;font-family: poppins;letter-spacing: 0.5px;padding-bottom:10px\">The following user has requested approval for blood donation registration:</div>");
-                   
-                    sbDesign.Append("<tbody>");
+                {
+                    StringBuilder sbContent = new StringBuilder();
+                    sbContent.Append("<!DOCTYPE html>");
+                    sbContent.Append("<html lang=\"en\">");
+                    sbContent.Append("<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"></head>");
+                    sbContent.Append("<body style=\"margin: 0; padding: 0; background-color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
+                    sbContent.Append("<div style=\"max-width: 650px; padding: 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Dear Admin,</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0;\">A donor has submitted a blood donation record through the Let's Help app. The submission is awaiting verification and approval.</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Please review the uploaded photograph and verify the donation details in the Admin Panel.</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0;\"><strong>Donation Details</strong></p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0;\">");
+                    sbContent.Append($"<strong>Donor Name</strong>: {HttpUtility.HtmlEncode(CustomerName)}<br/>");
+                    sbContent.Append($"<strong>Donation Date</strong>: {HttpUtility.HtmlEncode(donationDate)}<br/>");
+                    sbContent.Append($"<strong>Hospital / Blood Bank</strong>: {HttpUtility.HtmlEncode(hospitalName)}<br/>");
+                    sbContent.Append($"<strong>Location</strong>: {HttpUtility.HtmlEncode(location)}");
+                    sbContent.Append("</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Warm regards,</p>");
+                    sbContent.Append("<p style=\"margin: 0;\"><strong>Admin Team</strong><br/>Let's Help Foundation</p>");
+                    sbContent.Append("</div>");
+                    sbContent.Append("</body>");
+                    sbContent.Append("</html>");
 
-                   
+                    string bodyHtml = sbContent.ToString();
+                    string subject = $"Registration Donation Approval | {CustomerName} | {DateTime.Now:dd-MMM-yyyy}";
 
-                    sbDesign.Append("<br>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td  style=\"text-transform: capitalize;width: 30%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + "<strong>Name</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + "Mr/Ms." + CustomerName + "</td>");
-                    sbDesign.Append("</tr>");
-
-
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 30%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Location</strong></td>");
-                    sbDesign.Append("<td class='nowrap' style=\"font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].HospitalAddress + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Date of Donation</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + "" + Ticket[0].Dateofservice + "</td>");
-                    sbDesign.Append("</tr>");
-
-
-                    sbDesign.Append("</tbody>");
-                    sbDesign.Append("<table = ''>");
-                    sbDesign.Append("<tbody>");
-
-                    // ADD SPACE HERE
-                    sbDesign.Append("<table>");
-                    sbDesign.Append("<tbody>");
-                    sbDesign.Append("<tr><td style='height:20px'></td></tr>");
-
-
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.5px;padding-top: 2%;\">" + " " + "Thank you, </td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;\">" + " " + "Regards, </td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #d7127b;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;text-transform: uppercase;font-size: 14px;font-weight: bold;\">" + " " + "Let's Help, </td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<br>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "Tel: +91 1234567890</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td class='nowrap' style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "Email:test@gmail.com</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td class='nowrap' style=\"width: 100%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "https://letshelp.breakingindiaapp.com/</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("</tbody>");
-                    
-
-
-                    string subject = $"Request for Registration of Donation approval | {CustomerName} | {DateTime.Now:dd-MMM-yyyy hh:mm tt}";
-
-
-                    var Mail = SendMail2(Ticket[0].Email, sbDesign.ToString(), subject);
-
-                    
+                    var Mail = SendMail2(Ticket[0].Email, bodyHtml, subject);
 
                     sbDesign.Clear();
                 }
-
 
                 return "SUCCESS";
             }
             catch (Exception ex)
             {
-             
                 throw ex;
             }
         }
@@ -2723,183 +2282,152 @@ namespace BloodGroupApi.Models
                 a[0] = char.ToUpper(a[0]);
                 string CustomerName = new string(a);
                 {
-                    sbDesign.Append("<style>");
-                    sbDesign.Append("@media (max-width: 600px) {");
-                    sbDesign.Append("body { padding: 20px; }"); // Adjust the padding value as needed
-                    sbDesign.Append(".nowrap { white-space: nowrap; }"); // Add this line for nowrap class
+                    StringBuilder sbContent = new StringBuilder();
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Hello,</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">A request to become a partner has been submitted by the following user:</p>");
 
-                    sbDesign.Append(".responsive-table { width: 50% !important; margin-left: 0 !important; }");
+                    var items = new List<KeyValuePair<string, string>>
+                    {
+                        new KeyValuePair<string, string>("Name", CustomerName),
+                        new KeyValuePair<string, string>("Mobile", Ticket[0].Mobile),
+                        new KeyValuePair<string, string>("Comments", Ticket[0].Comments)
+                    };
+                    sbContent.Append(BuildDataTable(items));
+                    sbContent.Append("<p style=\"margin: 16px 0 0 0; line-height: 1.6; color: #374151;\">Thank you for your continuous dedication to our cause.</p>");
 
-                    sbDesign.Append("}");
-                    sbDesign.Append("</style>");
-
-
-
-                    sbDesign.Append("<b style=\"text-transform: capitalize;width: 30%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + "Hello" + ",</b> <br /> <br />");
-                    sbDesign.Append("<div style=\"font-size: 14px;font-family: poppins;letter-spacing: 0.5px;padding-bottom:10px\">A request to become a partner has been submitted by the following user:</div>");
-                    
-                    sbDesign.Append("<tbody>");
-
-                    
-
-                    sbDesign.Append("<br>");
-
-                   
-
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td  style=\"text-transform: capitalize;width: 30%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + "<strong>Name</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + CustomerName + "</td>");
-                    sbDesign.Append("</tr>");
-
-
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 30%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Mobile</strong></td>");
-                    sbDesign.Append("<td class='nowrap' style=\"font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + Ticket[0].Mobile + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 40%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.1px;font-weight: 500;\">" + " " + "<strong>Comments</strong></td>");
-                    sbDesign.Append("<td style=\"text-transform: capitalize;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;color: #000;\">" + " " + "" + Ticket[0].Comments + "</td>");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("</tbody>");
-                    sbDesign.Append("<table = ''>");
-                    sbDesign.Append("<tbody>");
-                    sbDesign.Append("<br/>");
-
-
-
-
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.5px;padding-top: 2%;\">" + " " + "Thank you, </td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;\">" + " " + "Regards, </td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #d7127b;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;text-transform: uppercase;font-size: 14px;font-weight: bold;\">" + " " + "Let's Help, </td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "");
-                    sbDesign.Append("</tr>");
-
-                    sbDesign.Append("<br>");
-
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "Tel: +91 8328609371</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td class='nowrap' style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "Email:mail.raajm@gmail.com</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td class='nowrap' style=\"width: 100%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "https://letshelp.breakingindiaapp.com/</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("</tbody>");
-                    
-
-
-                    
-
-
+                    string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Partner Request");
                     string subject = $"Become a Partner | {CustomerName} | {Ticket[0].Mobile} | {DateTime.Now:dd-MMM-yyyy hh:mm tt}";
 
-                    var Mail = SendMail2(Ticket[0].Email, sbDesign.ToString(), subject);
-
-                    
-
-
+                    var Mail = SendMail2(Ticket[0].Email, bodyHtml, subject);
 
                     sbDesign.Clear();
                 }
-
 
                 return "SUCCESS";
             }
             catch (Exception ex)
             {
-                
                 throw ex;
             }
         }
 
-        
         public dynamic MailTo_Admin(string Email)
         {
             try
             {
                 List<Doners> Ticket = new JavaScriptSerializer().Deserialize<List<Doners>>(Email);
-                string str = Ticket[0].FullName;
-                char[] a = str.ToCharArray();
-                a[0] = char.ToUpper(a[0]);
-                string CustomerName = new string(a);
+                string str = Ticket[0].FullName ?? string.Empty;
+                string CustomerName = str;
+                if (!string.IsNullOrWhiteSpace(str))
                 {
-                    sbDesign.Append("<!DOCTYPE html>");
-                    sbDesign.Append("<html>");
-                    sbDesign.Append("<head>");
-                    sbDesign.Append("<meta charset='UTF-8'>");
-                    sbDesign.Append("<meta name='viewport' content='width=device-width, initial-scale=1.0'>");
-                    sbDesign.Append("<link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap' rel='stylesheet'>");
-                    sbDesign.Append("<style>");
-                    sbDesign.Append("body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #333; line-height: 1.6; margin: 0; padding: 0; background-color: #ffffff; }");
-                    sbDesign.Append(".container { padding: 15px; }");
-                    sbDesign.Append(".greeting { font-size: 16px; font-weight: 500; color: #000; margin-bottom: 15px; }");
-                    sbDesign.Append(".message { font-size: 15px; color: #444; margin-bottom: 20px; }");
-                    sbDesign.Append("table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }");
-                    sbDesign.Append("td { padding: 8px 0; font-size: 14px; }");
-                    sbDesign.Append("td:first-child { font-weight: 600; color: #000; width: 180px; }");
-                    sbDesign.Append("td:last-child { color: #555; }");
-                    sbDesign.Append(".footer { font-size: 14px; color: #666; line-height: 1.8; margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee; }");
-                    sbDesign.Append(".company { color: #d7127b; font-weight: 600; }");
-                    sbDesign.Append("a { color: #d7127b; text-decoration: none; }");
-                    sbDesign.Append("@media (max-width: 600px) { .container { padding: 15px; } td:first-child { width: 140px; } }");
-                    sbDesign.Append("</style>");
-                    sbDesign.Append("</head>");
-                    sbDesign.Append("<body>");
+                    char[] a = str.Trim().ToCharArray();
+                    a[0] = char.ToUpper(a[0]);
+                    CustomerName = new string(a);
+                }
 
-                    sbDesign.Append("<div class='container'>");
+                string donorFirstName = !string.IsNullOrWhiteSpace(CustomerName)
+                    ? CustomerName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)[0]
+                    : string.Empty;
+                string requesterName = !string.IsNullOrWhiteSpace(Ticket[0].CreatedByFullname)
+                    ? Ticket[0].CreatedByFullname.Trim()
+                    : string.Empty;
+                string donorMobile = Ticket[0].Phonenumber ?? string.Empty;
+                string donorEmail = Ticket[0].Email ?? string.Empty;
 
-                    sbDesign.Append("<div class='greeting'>Hello,</div>");
-                    sbDesign.Append("<div class='message'>A blood request has been accepted by the following donor:</div>");
+                string logoPath = GetAssetFilePath("logo.png");
+                bool hasLocalLogo = !string.IsNullOrEmpty(logoPath) && File.Exists(logoPath);
+                string logoSrc = hasLocalLogo ? "cid:letshelplogo" : "https://letshelp.in/webservices/Image/logo.png";
 
-                    sbDesign.Append("<table>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td>Name</td>");
-                    sbDesign.Append("<td>Mr/Ms. " + CustomerName + "</td>");
-                    sbDesign.Append("</tr>");
+                string greeting = string.IsNullOrWhiteSpace(requesterName)
+                    ? "Hello,"
+                    : $"Hello {HttpUtility.HtmlEncode(requesterName)},";
 
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td>Mobile Number</td>");
-                    sbDesign.Append("<td>" + Ticket[0].Phonenumber + "</td>");
-                    sbDesign.Append("</tr>");
+                {
+                    StringBuilder sbContent = new StringBuilder();
+                    sbContent.Append("<!DOCTYPE html>");
+                    sbContent.Append("<html lang=\"en\">");
+                    sbContent.Append("<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"></head>");
+                    sbContent.Append("<body style=\"margin: 0; padding: 0; background-color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
+                    sbContent.Append("<div style=\"max-width: 650px; padding: 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
+                    sbContent.Append($"<p style=\"margin: 0 0 16px 0;\">{greeting}</p>");
+                    sbContent.Append($"<p style=\"margin: 0 0 16px 0;\">Good news! <strong>{HttpUtility.HtmlEncode(donorFirstName)}</strong> has accepted your blood request through the Let's Help platform.</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Here are the donor's contact details:</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0;\">");
+                    sbContent.Append($"<strong>Donor Name:</strong> {HttpUtility.HtmlEncode(CustomerName)}<br/>");
+                    sbContent.Append($"<strong>Mobile Number:</strong> {HttpUtility.HtmlEncode(donorMobile)}<br/>");
+                    sbContent.Append($"<strong>Email:</strong> {HttpUtility.HtmlEncode(donorEmail)}");
+                    sbContent.Append("</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0;\">You can now contact the donor directly to coordinate the blood donation and discuss the necessary arrangements.</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0;\">We encourage you to get in touch with the donor as soon as possible.</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Thank you for being part of the Let's Help community. Every connection brings hope to someone in need.</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 24px 0;\"><strong>Together, let's build a future where no one has to wait for blood.</strong></p>");
+                    sbContent.Append("<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse: collapse; margin-top: 8px;\">");
+                    sbContent.Append("<tr>");
+                    sbContent.Append("<td style=\"padding: 0 16px 0 0; vertical-align: middle;\">");
+                    sbContent.Append($"<img src=\"{logoSrc}\" alt=\"Let's Help\" width=\"110\" height=\"76\" style=\"width: 110px; height: 76px; display: block; border: 0;\" />");
+                    sbContent.Append("</td>");
+                    sbContent.Append("<td style=\"border-left: 2px solid #d32f2f; padding: 2px 0 2px 16px; vertical-align: middle; font-family: Arial, Helvetica, sans-serif;\">");
+                    sbContent.Append("<div style=\"margin: 0 0 2px 0; font-size: 13px; color: #6b7280; line-height: 1.4;\">Warm regards,</div>");
+                    sbContent.Append("<div style=\"margin: 0 0 3px 0; font-size: 17px; font-weight: 700; color: #1f2937; line-height: 1.3;\">Admin Team</div>");
+                    sbContent.Append("<div style=\"margin: 0; font-size: 14px; font-weight: 700; color: #d32f2f; line-height: 1.3;\">Let's Help Foundation</div>");
+                    sbContent.Append("</td>");
+                    sbContent.Append("</tr>");
+                    sbContent.Append("</table>");
+                    sbContent.Append("</div>");
+                    sbContent.Append("</body>");
+                    sbContent.Append("</html>");
 
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td>Email</td>");
-                    sbDesign.Append("<td>" + Ticket[0].Email + "</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("</table>");
+                    string bodyHtml = sbContent.ToString();
+                    string subject = string.IsNullOrWhiteSpace(donorFirstName)
+                        ? $"Good News! A Donor Has Accepted Your Blood Request | {DateTime.Now:dd-MMM-yyyy}"
+                        : $"Good News! {donorFirstName} Has Accepted Your Blood Request | {DateTime.Now:dd-MMM-yyyy}";
 
-                    sbDesign.Append("<div class='footer'>");
-                    sbDesign.Append("Thank you,<br>");
-                    sbDesign.Append("Regards,<br>");
-                    sbDesign.Append("<span class='company'>LET'S HELP</span><br><br>");
-                    sbDesign.Append("Tel: +91 1234567890<br>");
-                    sbDesign.Append("Email: <a href='mailto:test@gmail.com'>test@gmail.com</a><br>");
-                    sbDesign.Append("Web: <a href='https://letshelp.in/'>letshelp.breakingindiaapp.com</a>");
-                    sbDesign.Append("</div>");
+                    if (hasLocalLogo)
+                    {
+                        List<SmtpDetails> listsmtpdetails = GetMailsmtpdetails();
+                        byte[] logoBytes = File.ReadAllBytes(logoPath);
 
-                    sbDesign.Append("</div>");
-                    sbDesign.Append("</body>");
-                    sbDesign.Append("</html>");
+                        using (MemoryStream msLogo = new MemoryStream(logoBytes))
+                        using (MailMessage mail = new MailMessage())
+                        {
+                            mail.From = new MailAddress(
+                                listsmtpdetails[0].fromaddress,
+                                "Let's Help",
+                                Encoding.UTF8
+                            );
+                            mail.To.Add(Ticket[0].CreatedByEmail);
+                            if (!string.IsNullOrEmpty(Ticket[0].Email) && Ticket[0].Email != "undefined")
+                            {
+                                mail.CC.Add(Ticket[0].Email);
+                            }
 
-                    string subject = $"Blood Request Accepted by {CustomerName} | {DateTime.Now:dd-MMM-yyyy hh:mm tt}";
+                            mail.Subject = subject;
+                            mail.IsBodyHtml = true;
+                            mail.BodyEncoding = Encoding.UTF8;
+                            mail.Priority = MailPriority.High;
 
-                    var Mail = SendMailAccepted(Ticket[0].Email, Ticket[0].CreatedByEmail, sbDesign.ToString(), subject);
+                            AlternateView htmlView = AlternateView.CreateAlternateViewFromString(bodyHtml, Encoding.UTF8, MediaTypeNames.Text.Html);
+                            LinkedResource logoResource = new LinkedResource(msLogo, "image/png");
+                            logoResource.ContentId = "letshelplogo";
+                            logoResource.TransferEncoding = TransferEncoding.Base64;
+                            htmlView.LinkedResources.Add(logoResource);
+                            mail.AlternateViews.Add(htmlView);
+
+                            SmtpClient smtp = new SmtpClient(listsmtpdetails[0].host);
+                            smtp.Port = listsmtpdetails[0].port;
+                            smtp.UseDefaultCredentials = false;
+                            smtp.Credentials = new NetworkCredential(
+                                listsmtpdetails[0].fromaddress,
+                                listsmtpdetails[0].frompassword
+                            );
+                            smtp.EnableSsl = true;
+                            smtp.Send(mail);
+                        }
+                    }
+                    else
+                    {
+                        var Mail = SendMailAccepted(Ticket[0].Email, Ticket[0].CreatedByEmail, bodyHtml, subject);
+                    }
 
                     sbDesign.Clear();
                 }
@@ -2912,7 +2440,7 @@ namespace BloodGroupApi.Models
             }
         }
         #endregion
-      
+
         public dynamic Sendmails_Remindertasks1(string taskJson)
         {
             try
@@ -2922,45 +2450,15 @@ namespace BloodGroupApi.Models
 
                 if (tasksList != null && tasksList.Count > 0)
                 {
-                    StringBuilder sbDesign = new StringBuilder();
-                    sbDesign.Append($"Hello {tasksList[0].FullName},");
-                    sbDesign.Append("<br/>");
-                    sbDesign.Append("<br/>");
-                    string assignedTo = tasksList[0].Email; // Assuming all tasks are for the same user
-                                                            //   sbDesign.AppendLine("<h2>Tasks for: " + assignedTo + "</h2>");
-                    sbDesign.AppendLine("<table style=\"border-collapse: collapse;\">");
+                    StringBuilder sbContent = new StringBuilder();
+                    sbContent.Append($"<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Dear {tasksList[0].FullName},</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">We noticed that your availability status has been set to unavailable for over a month. If you are ready to help save lives again, please turn ON your availability status in your profile.</p>");
+                    sbContent.Append("<p style=\"margin: 16px 0 0 0; line-height: 1.6; color: #374151;\">Thank you for your noble commitment and continued support!</p>");
 
-                    // Add table headers
-
-                    sbDesign.Append("</table>");
-                    sbDesign.Append("<br/>");
-                    sbDesign.Append("<br/>");
-                    sbDesign.Append("You're not available since one month please ON your status in my profile.");
-                    sbDesign.Append("<br/>");
-
-                    sbDesign.Append("<br/>");
-                    sbDesign.Append("<table>");
-                    sbDesign.Append("<tbody>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #000;font-family: poppins;font-size: 14px;letter-spacing: 0.5px;padding-top: 2%;\">" + " " + "Thank you for your altruistic act!</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;\">" + " " + "Best Regards,</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;color: #000;font-size: 14px;font-family: poppins;letter-spacing: 0.5px;text-transform: uppercase;font-size: 14px;font-weight: bold;\">" + " " + "Let's Help</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("<tr>");
-                    sbDesign.Append("<td style=\"width: 50%;font-family: poppins;color: #000;font-size: 14px;letter-spacing: 0.5px;\">" + " " + "https://letshelp.breakingindiaapp.com");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("</tbody>");
-                    sbDesign.Append("</table>");
-
-
-                    // Send the email to the first task's EmailID (assuming all tasks are for the same user)
+                    string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Status Reminder");
                     var toEmail = tasksList.First().Email;
                     string Subject = "You are not available. | Let's help";
-                    var mailResult = SendMail1CCC12(toEmail, sbDesign.ToString(), Subject);
+                    var mailResult = SendMail1CCC12(toEmail, bodyHtml, Subject);
 
                     sbDesign.Clear();
 
@@ -2977,8 +2475,6 @@ namespace BloodGroupApi.Models
             }
         }
 
-
-
         #region EnquiryMailTo_BloodCustomer -- Upendra
         public dynamic BloodRequestMailtoDonor(string Email)
         {
@@ -2986,60 +2482,74 @@ namespace BloodGroupApi.Models
             {
                 List<RequestInfo> Ticket = new JavaScriptSerializer().Deserialize<List<RequestInfo>>(Email);
 
-                StringBuilder sbDesign = new StringBuilder();
+                string jsonFirstName = null;
+                string jsonHospitalLocation = null;
+                try
+                {
+                    Newtonsoft.Json.Linq.JArray arr = Newtonsoft.Json.Linq.JArray.Parse(Email);
+                    if (arr.Count > 0 && arr[0] is Newtonsoft.Json.Linq.JObject obj)
+                    {
+                        jsonFirstName = obj.GetValue("FirstName", StringComparison.OrdinalIgnoreCase)?.ToString();
+                        jsonHospitalLocation = obj.GetValue("HospitalName", StringComparison.OrdinalIgnoreCase)?.ToString();
+                        if (string.IsNullOrWhiteSpace(jsonHospitalLocation))
+                        {
+                            jsonHospitalLocation = obj.GetValue("HsptName", StringComparison.OrdinalIgnoreCase)?.ToString();
+                        }
+                        if (string.IsNullOrWhiteSpace(jsonHospitalLocation))
+                        {
+                            jsonHospitalLocation = obj.GetValue("HospitalAddress", StringComparison.OrdinalIgnoreCase)?.ToString();
+                        }
+                        if (string.IsNullOrWhiteSpace(jsonHospitalLocation))
+                        {
+                            jsonHospitalLocation = obj.GetValue("Location", StringComparison.OrdinalIgnoreCase)?.ToString();
+                        }
+                    }
+                }
+                catch { }
 
-                // Introductory Sentence (Main Highlight Message)
-                sbDesign.Append("<div style=\"width:100%;text-align:center;font-family:poppins;font-size:20px;font-weight:bold;color:#d7127b;\">");
-                sbDesign.Append("Urgent Blood Request Notification");
-                sbDesign.Append("</div>");
+                string donorName = Ticket[0].DonorName != null ? Ticket[0].DonorName.Trim() : string.Empty;
+                string firstName = !string.IsNullOrWhiteSpace(jsonFirstName)
+                    ? jsonFirstName.Trim()
+                    : (!string.IsNullOrWhiteSpace(donorName)
+                        ? donorName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)[0]
+                        : "Donor");
 
-                // Custom Sentence Section (Add this Paragraph)
-                sbDesign.Append("<div style=\"width:100%;font-family:poppins;font-size:16px;color:#000;margin-top:10px;text-align:justify;padding: 0 20px;\">");
-                sbDesign.Append("Dear <b>" + Ticket[0].DonorName + "</b>, someone in <b>" + Ticket[0].CityName + "</b> urgently needs <b>" + Ticket[0].BLGName + "</b> blood. Your contribution can save a life. Please respond at the earliest.");
+                string bloodGroup = Ticket[0].BLGName != null ? Ticket[0].BLGName.Trim() : string.Empty;
+                string requesterName = Ticket[0].UserName != null ? Ticket[0].UserName.Trim() : string.Empty;
+                string requesterMobile = Ticket[0].Mobile != null ? Ticket[0].Mobile.Trim() : string.Empty;
+                string city = Ticket[0].CityName != null ? Ticket[0].CityName.Trim() : string.Empty;
+                string hospitalLocation = !string.IsNullOrWhiteSpace(jsonHospitalLocation)
+                    ? jsonHospitalLocation.Trim()
+                    : city;
 
-                sbDesign.Append("</div>");
+                StringBuilder sbContent = new StringBuilder();
+                sbContent.Append("<!DOCTYPE html>");
+                sbContent.Append("<html lang=\"en\">");
+                sbContent.Append("<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"></head>");
+                sbContent.Append("<body style=\"margin: 0; padding: 0; background-color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
+                sbContent.Append("<div style=\"max-width: 650px; padding: 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
+                sbContent.Append($"<p style=\"margin: 0 0 16px 0;\">Dear {HttpUtility.HtmlEncode(firstName)},</p>");
+                sbContent.Append($"<p style=\"margin: 0 0 16px 0;\">Someone in your area urgently needs <strong>{HttpUtility.HtmlEncode(bloodGroup)}</strong> blood. Your willingness to donate could make a life-saving difference.<br/>If you are available to donate, open the Let's Help app and respond to this request.</p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Even if you are unable to donate, sharing this request with others who may be able to help could make a difference.</p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0;\"><strong>Blood Request Details</strong></p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0;\">");
+                sbContent.Append($"<strong>Blood Group</strong>: {HttpUtility.HtmlEncode(bloodGroup)}<br/>");
+                sbContent.Append($"<strong>Requested By</strong>: {HttpUtility.HtmlEncode(requesterName)}<br/>");
+                sbContent.Append($"<strong>Contact Number</strong>: {HttpUtility.HtmlEncode(requesterMobile)}<br/>");
+                sbContent.Append($"<strong>City</strong>: {HttpUtility.HtmlEncode(city)}<br/>");
+                sbContent.Append($"<strong>Hospital / Location</strong>: {HttpUtility.HtmlEncode(hospitalLocation)}");
+                sbContent.Append("</p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Thank you for being part of the Let's Help community.</p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0;\"><strong>Together, let's build a future where no one has to wait for blood.</strong></p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Warm regards,</p>");
+                sbContent.Append("<p style=\"margin: 0;\"><strong>Admin Team</strong><br/>Let's Help Foundation</p>");
+                sbContent.Append("</div>");
+                sbContent.Append("</body>");
+                sbContent.Append("</html>");
 
-                // Responsive Style
-                sbDesign.Append("<style>");
-                sbDesign.Append("@media (max-width: 600px) { body { padding: 20px; } .nowrap { white-space: nowrap; } .responsive-table { width: 50% !important; margin-left: 0 !important; } }");
-                sbDesign.Append("</style>");
-
-                // Details Table
-                sbDesign.Append("<table class='responsive-table' style=\"width: 60%;margin-left:16%;margin-top: 10px;font-size: 16px;border:4px solid #008acd;font-family:poppins;background-color: white;padding:1%;padding-left:10%;padding-right:10%;line-height: 1.3;\">");
-                sbDesign.Append("<tbody>");
-
-                sbDesign.Append("<caption style=\"caption-side: top; text-align: center; font-size: 28px; font-weight: bold; color: white; padding: 10px;background-color:#018ccf;\">Blood Request Details</caption>");
-
-                sbDesign.Append("<tr><td style=\"width: 30%;font-family: poppins;font-weight: 500;\">Donor Name</td>");
-                sbDesign.Append("<td style=\"text-transform: capitalize;\">Mr/Ms. " + Ticket[0].DonorName + "</td></tr>");
-
-                sbDesign.Append("<tr><td style=\"width: 30%;font-family: poppins;font-weight: 500;\">Requested By</td>");
-                sbDesign.Append("<td style=\"text-transform: capitalize;\">" + Ticket[0].UserName + "</td></tr>");
-
-                sbDesign.Append("<tr><td style=\"width: 30%;font-family: poppins;font-weight: 500;\">Requester Mobile</td>");
-                sbDesign.Append("<td>" + Ticket[0].Mobile + "</td></tr>");
-
-                sbDesign.Append("<tr><td style=\"width: 30%;font-family: poppins;font-weight: 500;\">Blood Group</td>");
-                sbDesign.Append("<td>" + Ticket[0].BLGName + "</td></tr>");
-
-                sbDesign.Append("<tr><td style=\"width: 30%;font-family: poppins;font-weight: 500;\">City</td>");
-                sbDesign.Append("<td>" + Ticket[0].CityName + "</td></tr>");
-
-                sbDesign.Append("</tbody>");
-                sbDesign.Append("</table>");
-
-                // Footer Section
-                sbDesign.Append("<div style=\"margin-top:20px;font-family:poppins;font-size:14px;color:#000;\">");
-                sbDesign.Append("Thank you,<br>Regards,<br><span style=\"color:#d7127b;font-weight:bold;\">Let's Help</span><br>");
-                sbDesign.Append("Tel: +91 8328609371<br>");
-                sbDesign.Append("Email: mail.raajm@gmail.com<br>");
-                sbDesign.Append("<a href=\"https://letshelp.in/\">https://letshelp.in/</a>");
-                sbDesign.Append("</div>");
-
-
-                // Subject and Send Email
-                var subject = "Urgent Blood Request";
-                var Mail = SendMail3(Ticket[0].ToMail, Ticket[0].FromMail, sbDesign.ToString(), subject);
+                string bodyHtml = sbContent.ToString();
+                string subject = $"Urgent Blood Request: {bloodGroup} Needed in {city}";
+                var Mail = SendMail3(Ticket[0].ToMail, Ticket[0].FromMail, bodyHtml, subject);
 
                 sbDesign.Clear();
 
@@ -3057,41 +2567,22 @@ namespace BloodGroupApi.Models
         {
             try
             {
-                StringBuilder sbDesign = new StringBuilder();
+                StringBuilder sbContent = new StringBuilder();
 
                 for (int i = 0; i < Details1.Count; i++)
                 {
-                    sbDesign.Append($"Dear {Details1[i].FullName},");
-                    sbDesign.Append("<br/><br/>");
-                    sbDesign.Append("We truly appreciate your willingness to donate blood and support this noble cause.");
-                    sbDesign.Append("<br/><br/>");
-                    sbDesign.Append("However, after reviewing your submission, we regret to inform you that your request has been <b>rejected</b> at this time.");
-                    sbDesign.Append("<br/><br/>");
-                    sbDesign.Append("Please don’t be discouraged—your kindness and intent to help are deeply valued. ");
-                    sbDesign.Append("We encourage you to participate in future donation drives and continue to inspire others with your spirit of giving.");
-                    sbDesign.Append("<br/><br/>");
-
-                    // Donor details summary
-                    sbDesign.Append("<table style=\"border-collapse: collapse;\">");
-
-                    
-
-                    sbDesign.Append("</td>");
-                    sbDesign.Append("</tr>");
-                    sbDesign.Append("</table>");
-                    sbDesign.Append("<br/>");
+                    sbContent.Append($"<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Dear {Details1[i].FullName},</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">We truly appreciate your willingness to donate blood and support this noble cause.</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">However, after reviewing your submission, we regret to inform you that your request could not be approved at this time.</p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">Please don't be discouraged—your kindness and intent to help are deeply valued. We encourage you to participate in future donation drives and continue inspiring others with your spirit of giving.</p>");
+                    sbContent.Append("<p style=\"margin: 16px 0 0 0; line-height: 1.6; color: #374151;\">Thank you once again for stepping forward to make a difference. We hope to see your participation in upcoming donation drives.</p>");
                 }
 
-                sbDesign.Append("<br/>");
-                sbDesign.Append("<p style='font-family:Poppins;font-size:14px;color:#000;'>Thank you once again for stepping forward to make a difference. We hope to see your participation in upcoming donation drives.</p>");
-                sbDesign.Append("<br/>");
-                sbDesign.Append("<p style='font-family:Poppins;font-size:14px;color:#000;'>Warm regards,<br/><b>Team Let's Help</b></p>");
-                sbDesign.Append("<p><a href='https://letshelp.in/'>https://letshelp.in/</a></p>");
-
+                string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Donation Submission Update");
                 string Subject = "Your Blood Donation Submission was Rejected";
 
                 // Send mail without attachment
-                SendMail1CC(Details1[0].Email, sbDesign.ToString(), Subject, null);
+                SendMail1CC(Details1[0].Email, bodyHtml, Subject, null);
 
                 return "Success";
             }
@@ -3112,47 +2603,42 @@ namespace BloodGroupApi.Models
                 List<SmtpDetails> listsmtpdetails = GetMailsmtpdetails();
                 var smtpDetails = listsmtpdetails[0];
 
+                string displayName = !string.IsNullOrWhiteSpace(Name) ? Name.Trim() : "User";
+                string encodedName = HttpUtility.HtmlEncode(displayName);
+                string encodedOtp = HttpUtility.HtmlEncode(OTP ?? string.Empty);
+
+                StringBuilder sbContent = new StringBuilder();
+                sbContent.Append("<!DOCTYPE html>");
+                sbContent.Append("<html lang=\"en\">");
+                sbContent.Append("<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"></head>");
+                sbContent.Append("<body style=\"margin: 0; padding: 0; background-color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
+                sbContent.Append("<div style=\"max-width: 650px; padding: 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
+                sbContent.Append($"<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 700; color: #111827;\">Dear {encodedName},</p>");
+                sbContent.Append("<p style=\"margin: 0 0 18px 0; line-height: 1.5; color: #222222;\">You have requested to change the email address associated with your Let's Help account.<br/>Please use the One-Time Password (OTP) below to verify your new email address and proceed:</p>");
+                sbContent.Append("<div style=\"margin: 18px 0 20px 0; padding: 20px 16px; background-color: #ffffff; border: 1.5px dashed #d32f2f; border-radius: 8px; text-align: center;\">");
+                sbContent.Append("<div style=\"font-size: 13px; font-weight: 700; color: #111827; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px;\">ONE-TIME PASSWORD (OTP)</div>");
+                sbContent.Append($"<div style=\"font-size: 36px; font-weight: 800; color: #d32f2f; letter-spacing: 8px; line-height: 1.2; margin-bottom: 8px;\">{encodedOtp}</div>");
+                sbContent.Append("<div style=\"font-size: 13px; color: #6b7280;\">Valid for 10 minutes</div>");
+                sbContent.Append("</div>");
+                sbContent.Append("<p style=\"margin: 0; line-height: 1.5; color: #222222;\">This OTP is valid for 10 minutes. If you did not initiate this request, please disregard this email or contact support immediately.</p>");
+                sbContent.Append("</div>");
+                sbContent.Append("</body>");
+                sbContent.Append("</html>");
+
                 MailMessage mail = new MailMessage();
 
                 mail.From = new MailAddress(
                     smtpDetails.fromaddress,
-                    "LET'S HELP",
+                    "Let's Help",
                     Encoding.UTF8
                 );
 
                 mail.To.Add(Email);
 
-                mail.Subject = $"Password Reset OTP: {OTP}"; 
+                mail.Subject = $"Verify Your New Email Address – Let's Help Foundation | {DateTime.Now:dd-MMM-yyyy}";
                 mail.IsBodyHtml = true;
-
-                StringBuilder sb = new StringBuilder();
-
-                sb.Append("<html><body style='font-family:Arial;'>");
-
-                sb.Append("<p><b>Hello " + Name + ",</b></p>");
-
-                sb.Append("<p>You have requested to reset your password.</p>");
-                sb.Append("<p>Please use the OTP below to proceed.</p>");
-
-                sb.Append("<p><b>Your OTP:</b></p>");
-                sb.Append("<h2 style='color:#d7127b'>" + OTP + "</h2>");
-
-                sb.Append("<p>This OTP is valid for 10 minutes.</p>");
-
-                sb.Append("<br/>");
-
-                sb.Append("<p>Thank you,</p>");
-                sb.Append("<p>Regards,</p>");
-                sb.Append("<p><b>LET'S HELP</b></p>");
-
-                sb.Append("<br/>");
-                sb.Append("<p>Tel: +91 1234567890</p>");
-                sb.Append("<p>Email: test@gmail.com</p>");
-                sb.Append("<p>https://letshelp.in/</p>");
-
-                sb.Append("</body></html>");
-
-                mail.Body = sb.ToString();
+                mail.BodyEncoding = Encoding.UTF8;
+                mail.Body = sbContent.ToString();
 
                 SmtpClient smtp = new SmtpClient(smtpDetails.host, smtpDetails.port);
                 smtp.UseDefaultCredentials = false;
@@ -3185,43 +2671,21 @@ namespace BloodGroupApi.Models
 
                 mail.From = new MailAddress(
                     smtpDetails.fromaddress,
-                    "LET'S HELP",
+                    "Let's Help",
                     Encoding.UTF8
                 );
 
                 mail.To.Add(Email);
-
                 mail.Subject = $"Email Change Verification OTP: {OTP}";
                 mail.IsBodyHtml = true;
 
-                StringBuilder sb = new StringBuilder();
+                StringBuilder sbContent = new StringBuilder();
+                sbContent.Append("<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Dear " + Name + ",</p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">You have requested to change your email address. Please use the One-Time Password (OTP) below to verify your new email address:</p>");
+                sbContent.Append(BuildOtpBox(OTP));
+                sbContent.Append("<p style=\"margin: 16px 0 0 0; font-size: 13px; color: #6b7280; line-height: 1.5;\">This OTP is valid for 10 minutes. If you did not initiate this change request, please disregard this email.</p>");
 
-                sb.Append("<html><body style='font-family:Arial;'>");
-
-                sb.Append("<p><b>Hello " + Name + ",</b></p>");
-
-                sb.Append("<p>You have requested to change your email address.</p>");
-                sb.Append("<p>Please use the OTP below to verify your new email address.</p>");
-
-                sb.Append("<p><b>Your OTP:</b></p>");
-                sb.Append("<h2 style='color:#d7127b'>" + OTP + "</h2>");
-
-                sb.Append("<p>This OTP is valid for 10 minutes.</p>");
-
-                sb.Append("<br/>");
-
-                sb.Append("<p>Thank you,</p>");
-                sb.Append("<p>Regards,</p>");
-                sb.Append("<p><b>LET'S HELP</b></p>");
-
-                sb.Append("<br/>");
-                sb.Append("<p>Tel: +91 1234567890</p>");
-                sb.Append("<p>Email: test@gmail.com</p>");
-                sb.Append("<p>https://letshelp.in/</p>");
-
-                sb.Append("</body></html>");
-
-                mail.Body = sb.ToString();
+                mail.Body = WrapEmailTemplate(sbContent.ToString(), "Email Verification");
 
                 SmtpClient smtp = new SmtpClient(smtpDetails.host, smtpDetails.port);
                 smtp.UseDefaultCredentials = false;
@@ -3245,72 +2709,36 @@ namespace BloodGroupApi.Models
 
         #region SendDonorSearchApprovalMail
 
-        public dynamic SendDonorSearchApprovalMail( string Email, string AdminComments, string fullname)
+        public dynamic SendDonorSearchApprovalMail(string Email, string AdminComments, string fullname)
         {
             try
             {
-                StringBuilder sbDesign = new StringBuilder();
-
-                sbDesign.Append( "<div style='font-family:Poppins,Arial,sans-serif;" + "font-size:14px;color:#000;line-height:1.7;'>" );
-
-                sbDesign.Append("Dear" + " "+fullname+",");
-                sbDesign.Append("<br/><br/>");
-
-sbDesign.Append( "We are pleased to inform you that your donor search " + "restriction removal request has been <b>approved</b> " + "by the Let's Help administration team." );
-
-                sbDesign.Append("<br/><br/>");
-
-                sbDesign.Append( "Your request has been reviewed, and the approval " + "has been processed successfully." );
-
-                sbDesign.Append("<br/><br/>");
+                StringBuilder sbContent = new StringBuilder();
+                sbContent.Append("<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Dear " + fullname + ",</p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">We are pleased to inform you that your donor search restriction removal request has been <b>approved</b> by the Let's Help administration team.</p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">Your request has been reviewed, and the approval has been processed successfully.</p>");
 
                 if (!string.IsNullOrWhiteSpace(AdminComments))
                 {
-                    sbDesign.Append(
-                        "<b>Admin Comments:</b><br/>"
-                    );
+                    string encodedComments = System.Web.HttpUtility.HtmlEncode(AdminComments)
+                        .Replace("\r\n", "<br/>")
+                        .Replace("\n", "<br/>");
 
-                    sbDesign.Append(
-                        System.Web.HttpUtility.HtmlEncode(AdminComments)
-                            .Replace("\r\n", "<br/>")
-                            .Replace("\n", "<br/>")
-                    );
-
-                    sbDesign.Append("<br/><br/>");
+                    sbContent.Append("<div style=\"margin: 18px 0; padding: 14px 18px; background-color: #f9fafb; border-left: 4px solid #d7127b; border-radius: 4px;\">");
+                    sbContent.Append("<span style=\"display: block; font-weight: 600; color: #111827; margin-bottom: 6px;\">Admin Comments:</span>");
+                    sbContent.Append($"<span style=\"color: #4b5563; line-height: 1.6;\">{encodedComments}</span>");
+                    sbContent.Append("</div>");
                 }
 
-                sbDesign.Append(
-                    "Thank you for being part of our blood donation " +
-                    "community and supporting our mission to help people in need."
-                );
+                sbContent.Append("<p style=\"margin: 16px 0 0 0; line-height: 1.6; color: #374151;\">Thank you for being part of our blood donation community and supporting our mission to help people in need. If you have any questions, please feel free to contact our support team.</p>");
 
-                sbDesign.Append("<br/><br/>");
-
-                sbDesign.Append(
-                    "If you have any questions, please contact our support team."
-                );
-
-                sbDesign.Append("<br/><br/>");
-
-                sbDesign.Append(
-                    "Warm regards,<br/><b>Team Let's Help</b>"
-                );
-
-                sbDesign.Append("<br/><br/>");
-
-                sbDesign.Append(
-                    "<a href='https://letshelp.in/'>https://letshelp.in/</a>"
-                );
-
-                sbDesign.Append("</div>");
-
-                string Subject =
-                    "Your Donor Search Restriction Request Has Been Approved";
+                string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Request Approved");
+                string Subject = "Your Donor Search Restriction Request Has Been Approved";
 
                 // Send approval email without attachment
                 SendMail1CC(
                     Email,
-                    sbDesign.ToString(),
+                    bodyHtml,
                     Subject,
                     null
                 );
@@ -3343,7 +2771,7 @@ sbDesign.Append( "We are pleased to inform you that your donor search " + "restr
                 var smtpDetails = listsmtpdetails[0];
                 MailMessage mail = new MailMessage();
                 // FROM
-                mail.From = new MailAddress( smtpDetails.fromaddress,"Let's Help", Encoding.UTF8);
+                mail.From = new MailAddress(smtpDetails.fromaddress, "Let's Help", Encoding.UTF8);
 
                 // User email
                 if (!string.IsNullOrWhiteSpace(Email) && Email != "undefined")
@@ -3395,12 +2823,157 @@ sbDesign.Append( "We are pleased to inform you that your donor search " + "restr
 
         #endregion
 
+
+        #region EnquiryMailTo_BloodCustomer -- Upendra
+        public dynamic EnquiryMailTo_BloodCustomerr(string email, string fullname, string phonenumber, string type, string comments, string attachmentPath = null)
+        {
+            try
+            {
+                string subject = $"Enquiry from {fullname} - {type}";
+
+                StringBuilder sbContent = new StringBuilder();
+                sbContent.Append("<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Dear Admin,</p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">A new customer enquiry has been submitted with the following details:</p>");
+
+                var items = new List<KeyValuePair<string, string>>();
+                if (!string.IsNullOrWhiteSpace(fullname))
+                    items.Add(new KeyValuePair<string, string>("Full Name", fullname));
+                if (!string.IsNullOrWhiteSpace(phonenumber))
+                    items.Add(new KeyValuePair<string, string>("Phone Number", phonenumber));
+                if (!string.IsNullOrWhiteSpace(email))
+                    items.Add(new KeyValuePair<string, string>("Email", email));
+                if (!string.IsNullOrWhiteSpace(type))
+                    items.Add(new KeyValuePair<string, string>("Reason", type));
+                if (!string.IsNullOrWhiteSpace(comments))
+                    items.Add(new KeyValuePair<string, string>("Comments", comments));
+
+                sbContent.Append(BuildDataTable(items));
+                sbContent.Append("<p style=\"margin: 16px 0 0 0; line-height: 1.6; color: #374151;\">Kindly review and take any necessary action.</p>");
+
+                string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Customer Enquiry");
+
+                var result = SendMail4(null, email, bodyHtml, subject, attachmentPath);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                exp.ExceptionHandler(ex);
+                saveExceptions((ex.Message + ex.StackTrace).ToString(), "1", "Webapi");
+                throw;
+            }
+        }
+
+        public dynamic EnquiryMailTo_BloodCustomerr()
+        {
+            var email = System.Web.HttpContext.Current.Request.Form["EmailID"];
+            var fullname = System.Web.HttpContext.Current.Request.Form["Fullname"];
+            var phonenumber = System.Web.HttpContext.Current.Request.Form["Phonenumber"];
+            var type = System.Web.HttpContext.Current.Request.Form["Type"];
+            var comments = System.Web.HttpContext.Current.Request.Form["Comments"];
+            var attachmentPath = System.Web.HttpContext.Current.Request.Form["AttachmentPath"];
+
+            return EnquiryMailTo_BloodCustomerr(email, fullname, phonenumber, type, comments, attachmentPath);
+        }
+        #endregion
+
+
+        #region Email Template Helpers -- Standardized Design
+        private string GetEmailFooter()
+        {
+            return @"
+                <div style=""margin-top: 32px; padding-top: 20px; border-top: 1px solid #e5e7eb; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #4b5563;"">
+                    <p style=""margin: 0 0 4px 0; color: #6b7280;"">Best Regards,</p>
+                    <p style=""margin: 0 0 2px 0; font-weight: 700; color: #111827; font-size: 15px;"">Let's Help Foundation</p>
+                    <p style=""margin: 0 0 10px 0; font-size: 12px; font-style: italic; color: #888888;"">Together, for a noble cause.</p>
+                    <p style=""margin: 0 0 4px 0;""><a href=""https://letshelp.in"" style=""color: #d7127b; text-decoration: none; font-weight: 500;"">https://letshelp.in</a></p>
+                    <p style=""margin: 0; color: #4b5563; font-weight: 500;"">+91 8974569845</p>
+                </div>";
+        }
+
+        private string WrapEmailTemplate(string contentHtml, string headerBadge = "")
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.Append("<!DOCTYPE html>");
+            sb.Append("<html lang=\"en\">");
+            sb.Append("<head>");
+            sb.Append("<meta charset=\"UTF-8\">");
+            sb.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">");
+            sb.Append("<title>Let's Help</title>");
+            sb.Append("</head>");
+            sb.Append("<body style=\"margin: 0; padding: 0; background-color: #f4f6f8; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased;\">");
+            sb.Append("<table width=\"100%\" border=\"0\" cellspacing=\"0\" cellpadding=\"0\" style=\"background-color: #f4f6f8; padding: 24px 12px;\">");
+            sb.Append("<tr>");
+            sb.Append("<td align=\"center\">");
+            sb.Append("<table width=\"100%\" border=\"0\" cellspacing=\"0\" cellpadding=\"0\" style=\"max-width: 600px; background-color: #ffffff; border-radius: 8px; border: 1px solid #e5e7eb; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.04);\">");
+            sb.Append("<tr>");
+            sb.Append("<td style=\"background: linear-gradient(135deg, #d7127b 0%, #a00d5c 100%); background-color: #d7127b; padding: 18px 28px; text-align: left;\">");
+            sb.Append("<table width=\"100%\" border=\"0\" cellspacing=\"0\" cellpadding=\"0\">");
+            sb.Append("<tr>");
+            sb.Append("<td style=\"color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: 0.5px;\">Let's Help</td>");
+            if (!string.IsNullOrWhiteSpace(headerBadge))
+            {
+                sb.Append($"<td align=\"right\" style=\"color: #fce7f3; font-size: 13px; font-weight: 500;\">{headerBadge}</td>");
+            }
+            sb.Append("</tr>");
+            sb.Append("</table>");
+            sb.Append("</td>");
+            sb.Append("</tr>");
+            sb.Append("<tr>");
+            sb.Append("<td style=\"padding: 28px 28px 24px 28px; font-size: 14px; line-height: 1.6; color: #374151;\">");
+            sb.Append(contentHtml);
+            sb.Append(GetEmailFooter());
+            sb.Append("</td>");
+            sb.Append("</tr>");
+            sb.Append("</table>");
+            sb.Append("</td>");
+            sb.Append("</tr>");
+            sb.Append("</table>");
+            sb.Append("</body>");
+            sb.Append("</html>");
+            return sb.ToString();
+        }
+
+        private string BuildDataTable(List<KeyValuePair<string, string>> items)
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.Append("<table width=\"100%\" border=\"0\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin: 18px 0; border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden; font-size: 14px; border-collapse: separate;\">");
+            for (int i = 0; i < items.Count; i++)
+            {
+                string bg = (i % 2 == 0) ? "#f9fafb" : "#ffffff";
+                string borderBottom = (i == items.Count - 1) ? "none" : "1px solid #e5e7eb";
+                sb.Append($"<tr style=\"background-color: {bg};\">");
+                sb.Append($"<td style=\"padding: 10px 14px; width: 35%; font-weight: 600; color: #4b5563; border-bottom: {borderBottom}; vertical-align: top;\">{items[i].Key}</td>");
+                sb.Append($"<td style=\"padding: 10px 14px; color: #111827; border-bottom: {borderBottom}; vertical-align: top;\">{items[i].Value}</td>");
+                sb.Append("</tr>");
+            }
+            sb.Append("</table>");
+            return sb.ToString();
+        }
+
+        private string BuildOtpBox(string otp)
+        {
+            return $@"
+                <div style=""margin: 20px 0; padding: 18px; background-color: #fdf2f8; border: 1px dashed #f472b6; border-radius: 8px; text-align: center;"">
+                    <span style=""display: block; font-size: 12px; font-weight: 600; color: #be185d; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;"">One-Time Password (OTP)</span>
+                    <span style=""display: inline-block; font-size: 32px; font-weight: 800; color: #d7127b; letter-spacing: 6px; font-family: 'Courier New', Courier, monospace;"">{otp}</span>
+                    <span style=""display: block; font-size: 12px; color: #9ca3af; margin-top: 8px;"">Valid for 10 minutes</span>
+                </div>";
+        }
+
+        private string BuildActionButton(string url, string text)
+        {
+            return $@"
+                <div style=""text-align: center; margin: 24px 0;"">
+                    <a href=""{url}"" style=""display: inline-block; padding: 12px 28px; font-size: 14px; font-weight: 600; color: #ffffff; background-color: #d7127b; border-radius: 6px; text-decoration: none; box-shadow: 0 2px 4px rgba(215, 18, 123, 0.25);"">{text}</a>
+                </div>";
+        }
+        #endregion
     }
 }
-    
 
-      
-    
+
+
 
 
 

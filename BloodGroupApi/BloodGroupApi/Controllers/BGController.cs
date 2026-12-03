@@ -1,26 +1,15 @@
 using BloodGroupApi.Filter;
 using BloodGroupApi.Models;
 using Google.Apis.Auth.OAuth2;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
-using System.Data; //temp
-using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Net;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Net.Mail;
-using System.Security.Cryptography;
-using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
 using System.Web.Script.Serialization;
-using System.Xml;
 using static BloodGroupApi.Models.Models;
 
 namespace BloodGroupApi.Controllers
@@ -36,21 +25,21 @@ namespace BloodGroupApi.Controllers
         Mail mail = new Mail();
         //PwdEncryptDecrypt Encryption = new PwdEncryptDecrypt();
 
-//        #region Service Account keys for getting accessToken to send the pushNotifications--Venu,suraj
-//        private const string JsonKeyString = @"
-//   {
-//  ""type"": ""service_account"",
-//  ""project_id"": ""bloodgroup-94ed5"",
-//  ""private_key_id"": ""c6401a1e84090f01cfb9d6bd4d8c07d15a587170"",
-//  ""private_key"": ""-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCIIycKOjMKy/oU\nKY9Gm7ugp79G4oM4mR4qxZ3HGw/TV3KdU6ksccV27WIHoufxYZqTwMdKnzgRhXLf\naHlNxZTJmR+6zgGFCbDt1gvfV1iMl8L5ANErh2uQ6gySAsrXi/NcjqHmISlzIjcN\nHzQv/CPNec0sKWTviLtCieo52jZ/oKlZu/7L5m2+SPmhmliiiXKYk6e6sGiD7Oms\n8q64jFPkpU0HvggJNag+VCYtr13uhkJaUkwPudNsL75wG9h9S+G0XDn9LLkvnh8Z\nqpRAjkz3FaLR1ySO9ic0KTq+SHTi4YtDhWT+zjs9rWbZPq4BXxd32EMu4tbkw2PV\n9x1HrdS5AgMBAAECggEAIITbGr2PuzzBuia6R4jEPypKzc0mQLMMqnVljK3JcDej\nlHKrRsdPfqrSH5ZZlsZ0lOY4BLp3O3I34CdV0I7JjYVy952lbcjEl29pixpTd9P5\nmh7ImEADIQzTX15k4yuWQI3+nNjfjJXH9i21ut+dEsRNTwb9Sh2Mc6a7iUG3gnE+\nSrrNDuU2I1l/Tn7R5uQxhyW+zMAZ1uqIcDPHLis79DpK5ZmUzyBtlvqEqQq0ClKT\n8zYJEDyDW7CYMQC6ZQqkQ0V9aCZGUcZwwAd1Qnp1fkIUdHvNpV+3O6cg7eu/6mlC\nVgeDTdqfnsgVPHDmX7MLWA0EQav+pZfTM9QtId3mHQKBgQC6wuicMNgEY/TA98Kw\nTEuhE4bzYRtbJMFEuEgshckgHMxWikbiC5qlrr5WtBlU2ggf/B1fMZTwTdVa1uHh\n+28wQCC5rnhK5Uoq58UkzkBoIRoEOdyK8BOJWEW8w1Up/ljJE6LYLWKTHzZbMl9e\nJ+O4ivZnXmBjIt2QZR/18MZyTQKBgQC6m6HHNI5kgNNUYKlJX1HhcRxroxHNfCRE\ne3SARxcsFlZUfgFjihfaNz7JUjoaN6llN8YOePe5HfQFplWlWg31mhfl6ecc6eDr\nU/wFqCJjNyaBaCeiPWM67BN+ngKQkMe4oM/oDHvy3H+SwCn0GJjd16mg3hUagZH0\nl/yyRttqHQKBgDYMLfD1ma47lxs5GFiY29IzqnxIf/gyfNP8WLa5yOjILMJmpfjI\nzupf1amV2TbbGjrXZVClMqsQe0wcn6Ycc6MNC+tweFOEY6BjDoSGQ9Fesv7CF/cF\nX0ICD7x+8uiCOQOH8TqKd9qHz904iKzg8l/3pzNm9pH6BxDAky1DjsqJAoGAEWuR\n8KzBVjSIhen4I7dYR3lts8anVM1v/UyhFZCNYzo6mOyiaI5tp5tcqyKX9faYQ7Cv\nNo6oYYmgTB65BBSiFPlrnbT2NEbJDm7qqgSGIUj2uUHl4UllyAxdzYYmqyQ44M1y\nWzE/KO7YofR6diUNsDf/x9qzkaPi4jiGCIaA2SkCgYA0SZMDGJwHa5DLbdCYtj8e\nRNx6KlPpEIy4yogmWR+2sWPyu1VCs0+I01ZU+lG75WOZ361QHqpw0hmV44fyk/bw\nGMNVDZxLwUKenNS/HXo+wUjvOA3KcfLznSFlsJcFllWf0UrbGr87EYfKF6Op+M60\n2hD9c4ay5/f2p2gpTx8CxA==\n-----END PRIVATE KEY-----\n"",
-//  ""client_email"": ""firebase-adminsdk-bzyo7@bloodgroup-94ed5.iam.gserviceaccount.com"",
-//  ""client_id"": ""113992212833094531171"",
-//  ""auth_uri"": ""https://accounts.google.com/o/oauth2/auth"",
-//  ""token_uri"": ""https://oauth2.googleapis.com/token"",
-//  ""auth_provider_x509_cert_url"": ""https://www.googleapis.com/oauth2/v1/certs"",
-//  ""client_x509_cert_url"": ""https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-bzyo7%40bloodgroup-94ed5.iam.gserviceaccount.com"",
-//  ""universe_domain"": ""googleapis.com""
-//}";
+        //        #region Service Account keys for getting accessToken to send the pushNotifications--Venu,suraj
+        //        private const string JsonKeyString = @"
+        //   {
+        //  ""type"": ""service_account"",
+        //  ""project_id"": ""bloodgroup-94ed5"",
+        //  ""private_key_id"": ""c6401a1e84090f01cfb9d6bd4d8c07d15a587170"",
+        //  ""private_key"": ""-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCIIycKOjMKy/oU\nKY9Gm7ugp79G4oM4mR4qxZ3HGw/TV3KdU6ksccV27WIHoufxYZqTwMdKnzgRhXLf\naHlNxZTJmR+6zgGFCbDt1gvfV1iMl8L5ANErh2uQ6gySAsrXi/NcjqHmISlzIjcN\nHzQv/CPNec0sKWTviLtCieo52jZ/oKlZu/7L5m2+SPmhmliiiXKYk6e6sGiD7Oms\n8q64jFPkpU0HvggJNag+VCYtr13uhkJaUkwPudNsL75wG9h9S+G0XDn9LLkvnh8Z\nqpRAjkz3FaLR1ySO9ic0KTq+SHTi4YtDhWT+zjs9rWbZPq4BXxd32EMu4tbkw2PV\n9x1HrdS5AgMBAAECggEAIITbGr2PuzzBuia6R4jEPypKzc0mQLMMqnVljK3JcDej\nlHKrRsdPfqrSH5ZZlsZ0lOY4BLp3O3I34CdV0I7JjYVy952lbcjEl29pixpTd9P5\nmh7ImEADIQzTX15k4yuWQI3+nNjfjJXH9i21ut+dEsRNTwb9Sh2Mc6a7iUG3gnE+\nSrrNDuU2I1l/Tn7R5uQxhyW+zMAZ1uqIcDPHLis79DpK5ZmUzyBtlvqEqQq0ClKT\n8zYJEDyDW7CYMQC6ZQqkQ0V9aCZGUcZwwAd1Qnp1fkIUdHvNpV+3O6cg7eu/6mlC\nVgeDTdqfnsgVPHDmX7MLWA0EQav+pZfTM9QtId3mHQKBgQC6wuicMNgEY/TA98Kw\nTEuhE4bzYRtbJMFEuEgshckgHMxWikbiC5qlrr5WtBlU2ggf/B1fMZTwTdVa1uHh\n+28wQCC5rnhK5Uoq58UkzkBoIRoEOdyK8BOJWEW8w1Up/ljJE6LYLWKTHzZbMl9e\nJ+O4ivZnXmBjIt2QZR/18MZyTQKBgQC6m6HHNI5kgNNUYKlJX1HhcRxroxHNfCRE\ne3SARxcsFlZUfgFjihfaNz7JUjoaN6llN8YOePe5HfQFplWlWg31mhfl6ecc6eDr\nU/wFqCJjNyaBaCeiPWM67BN+ngKQkMe4oM/oDHvy3H+SwCn0GJjd16mg3hUagZH0\nl/yyRttqHQKBgDYMLfD1ma47lxs5GFiY29IzqnxIf/gyfNP8WLa5yOjILMJmpfjI\nzupf1amV2TbbGjrXZVClMqsQe0wcn6Ycc6MNC+tweFOEY6BjDoSGQ9Fesv7CF/cF\nX0ICD7x+8uiCOQOH8TqKd9qHz904iKzg8l/3pzNm9pH6BxDAky1DjsqJAoGAEWuR\n8KzBVjSIhen4I7dYR3lts8anVM1v/UyhFZCNYzo6mOyiaI5tp5tcqyKX9faYQ7Cv\nNo6oYYmgTB65BBSiFPlrnbT2NEbJDm7qqgSGIUj2uUHl4UllyAxdzYYmqyQ44M1y\nWzE/KO7YofR6diUNsDf/x9qzkaPi4jiGCIaA2SkCgYA0SZMDGJwHa5DLbdCYtj8e\nRNx6KlPpEIy4yogmWR+2sWPyu1VCs0+I01ZU+lG75WOZ361QHqpw0hmV44fyk/bw\nGMNVDZxLwUKenNS/HXo+wUjvOA3KcfLznSFlsJcFllWf0UrbGr87EYfKF6Op+M60\n2hD9c4ay5/f2p2gpTx8CxA==\n-----END PRIVATE KEY-----\n"",
+        //  ""client_email"": ""firebase-adminsdk-bzyo7@bloodgroup-94ed5.iam.gserviceaccount.com"",
+        //  ""client_id"": ""113992212833094531171"",
+        //  ""auth_uri"": ""https://accounts.google.com/o/oauth2/auth"",
+        //  ""token_uri"": ""https://oauth2.googleapis.com/token"",
+        //  ""auth_provider_x509_cert_url"": ""https://www.googleapis.com/oauth2/v1/certs"",
+        //  ""client_x509_cert_url"": ""https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-bzyo7%40bloodgroup-94ed5.iam.gserviceaccount.com"",
+        //  ""universe_domain"": ""googleapis.com""
+        //}";
         //#endregion
         #region Service Account keys for getting accessToken to send the pushNotifications-- Upendra 2026 11 09 Dewali
         private const string JsonKeyString = @"
@@ -481,7 +470,7 @@ namespace BloodGroupApi.Controllers
 
                 string savedImagePath;
 
-                var data = mail.SendLeaderWelcomeEmail( email, firstName, base64Image, out savedImagePath, roleId,  memberId,  regId, fullName, bloodGroup, phoneNumber, title, referralCode, middleName,surName );
+                var data = mail.SendLeaderWelcomeEmail(email, firstName, base64Image, out savedImagePath, roleId, memberId, regId, fullName, bloodGroup, phoneNumber, title, referralCode, middleName, surName);
 
                 if (data == "SUCCESS" && !string.IsNullOrEmpty(savedImagePath))
                 {
@@ -552,7 +541,7 @@ namespace BloodGroupApi.Controllers
             catch (Exception ex)
             {
                 exp.ExceptionHandler(ex);
-                BL.saveExceptions(ex.Message + ex.StackTrace,"1", "Webapi");
+                BL.saveExceptions(ex.Message + ex.StackTrace, "1", "Webapi");
                 throw;
             }
         }
@@ -1056,7 +1045,7 @@ namespace BloodGroupApi.Controllers
         }
         #endregion
 
-        
+
 
 
         #region send otp forlogin ---------> Upendra
@@ -1912,7 +1901,7 @@ namespace BloodGroupApi.Controllers
 
         #endregion
 
-       
+
 
         #region Get_RequestPresentation --Rambabu
         [HttpPost]
@@ -2149,7 +2138,7 @@ namespace BloodGroupApi.Controllers
         {
             try
             {
-               
+
                 var email = EMaildetails; // Extracting email from EMaildetails parameter
                 var reply = ""; // You may extract reply if needed
 
@@ -2340,7 +2329,7 @@ namespace BloodGroupApi.Controllers
         }
         #endregion
 
-        
+
 
 
         #region BG_Getbloodrequest_notification  -- Rk
@@ -2411,7 +2400,7 @@ namespace BloodGroupApi.Controllers
         #endregion
 
 
-        
+
 
         #region Send Notification  -- Rk
         [HttpPost]
@@ -2734,7 +2723,7 @@ namespace BloodGroupApi.Controllers
 
         #endregion
 
-       
+
 
 
         #region BG_GetUserControllers 
@@ -3042,29 +3031,7 @@ namespace BloodGroupApi.Controllers
                 var comments = System.Web.HttpContext.Current.Request.Form["Comments"];
                 var attachmentPath = System.Web.HttpContext.Current.Request.Form["AttachmentPath"];
 
-                string subject = $"Enquiry from {fullname} - {type}";
-
-                // Build email body dynamically
-                var sb = new StringBuilder();
-
-                if (!string.IsNullOrWhiteSpace(fullname))
-                    sb.AppendLine($"<p><b>Full Name:</b> {fullname}</p>");
-                if (!string.IsNullOrWhiteSpace(phonenumber))
-                    sb.AppendLine($"<p><b>Phone Number:</b> {phonenumber}</p>");
-
-                if (!string.IsNullOrWhiteSpace(email))
-                    sb.AppendLine($"<p><b>Email:</b> {email}</p>");
-
-                if (!string.IsNullOrWhiteSpace(type))
-                    sb.AppendLine($"<p><b>Reason:</b> {type}</p>");
-
-                if (!string.IsNullOrWhiteSpace(comments))
-                    sb.AppendLine($"<p><b>Comments:</b> {comments}</p>");
-
-
-
-                // Send mail (with or without file attached)
-                var result = new Mail().SendMail4(null, email, sb.ToString(), subject, attachmentPath);
+                var result = mail.EnquiryMailTo_BloodCustomerr(email, fullname, phonenumber, type, comments, attachmentPath);
 
                 return new { status = result };
             }
@@ -3398,7 +3365,7 @@ namespace BloodGroupApi.Controllers
                 var result = BL.UpdateNotificationstatus(Param1, Param2);
                 return result;
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 exp.ExceptionHandler(ex);
                 BL.saveExceptions((ex.Message + ex.StackTrace).ToString(), "1", "Webapi");
@@ -3525,7 +3492,7 @@ namespace BloodGroupApi.Controllers
                 var AdminRemarks = System.Web.HttpContext.Current.Request.Form["AdminRemarks"];
                 var ActionBy = System.Web.HttpContext.Current.Request.Form["ActionBy"];
                 var SearchedUserID = System.Web.HttpContext.Current.Request.Form["SearchedUserID"];
-  var data = BL.DonorSearchLimit_CRUD(Flag, UserID, DonorSearchLimitID, ContactUsRequestID, RequestTypeID, Subject, Description, AdminRemarks,ActionBy, SearchedUserID);
+                var data = BL.DonorSearchLimit_CRUD(Flag, UserID, DonorSearchLimitID, ContactUsRequestID, RequestTypeID, Subject, Description, AdminRemarks, ActionBy, SearchedUserID);
                 return data;
             }
             catch (Exception ex)
@@ -3561,7 +3528,7 @@ namespace BloodGroupApi.Controllers
                     };
                 }
 
-                var result = mail.SendDonorSearchApprovalMail( email,adminComments, fullname);
+                var result = mail.SendDonorSearchApprovalMail(email, adminComments, fullname);
 
                 return new
                 {
@@ -3577,11 +3544,46 @@ namespace BloodGroupApi.Controllers
 
         #endregion
 
+        #region    BG_GetContactReport  --- Upendra
+        [HttpGet]
+        public dynamic BG_APPVersion()
+        {
+            try
+            {
+                var MSG = BL.BG_APPVersion();
+                return MSG;
+            }
+            catch (System.Exception ex)
+            {
+                exp.ExceptionHandler(ex);
+                BL.saveExceptions((ex.Message + ex.StackTrace).ToString(), "1", "Webapi");
+                throw ex;
+            }
+        }
+        #endregion
 
+        #region    BG_VerifyEmail  --- Upendra
+        [HttpGet]
+        public dynamic BG_VerifyEmail()
+        {
+            try
+            {
+                var Param1 = System.Web.HttpContext.Current.Request.Form["Param1"];
+                var MSG = BL.BG_VerifyEmail(Param1);
+                return MSG;
+            }
+            catch (System.Exception ex)
+            {
+                exp.ExceptionHandler(ex);
+                BL.saveExceptions((ex.Message + ex.StackTrace).ToString(), "1", "Webapi");
+                throw ex;
+            }
+        }
+        #endregion
 
     }
 }
-   
+
 
 
 

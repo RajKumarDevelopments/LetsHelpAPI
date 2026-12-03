@@ -1,8 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-
 namespace BloodGroupApi.Models
 {
     public enum SPS
@@ -122,5 +117,7 @@ namespace BloodGroupApi.Models
         BloodReasonMaster_crud,//Upendra
         BloodAcceptedpersons,//Upendra
         DonorSearchLimit_CRUD, // Upendra
+        GetAppversion, //Upendra
+        VerifyUserEmail, //Upendra
     }
 }

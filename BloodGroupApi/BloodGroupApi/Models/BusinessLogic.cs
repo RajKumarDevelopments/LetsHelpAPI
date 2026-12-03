@@ -1,4 +1,3 @@
-using Microsoft.Win32;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -7,15 +6,9 @@ using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Net;
-using System.Net.Mail;
-using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
-using System.Web.Http;
 using System.Web.Script.Serialization;
-using System.Web.UI;
 using System.Web.UI.WebControls;
-using System.Xml;
 using static BloodGroupApi.Models.Models;
 
 namespace BloodGroupApi.Models
@@ -666,6 +659,8 @@ namespace BloodGroupApi.Models
                 services = ds.Tables[0].AsEnumerable().Select(A => new ShareYourService()
                 {
                     FullName = A.Field<string>("FullName") ?? "",
+                    MiddleName = A.Field<string>("MiddleName") ?? "",
+                    SurName = A.Field<string>("SurName") ?? "",
                     GalleryID = A.Field<int>("GalleryID"),
                     //StateName = A.Field<string>("StateName") ?? "",
                     //DistrictName = A.Field<string>("DistrictName") ?? "",
@@ -919,7 +914,7 @@ namespace BloodGroupApi.Models
                             MSG = db.GetMessage(ds);
                             return MSG;
                         }
-                        else if (flag == "4" )
+                        else if (flag == "4")
                         {
                             userdata = ds.Tables[0].AsEnumerable().Select(A => new Brocheres()
                             {
@@ -1983,8 +1978,8 @@ namespace BloodGroupApi.Models
                         WhatsAppNext = c.Field<DateTime?>("WhatsAppNext") ?? null,
                         NotificationNext = c.Field<DateTime?>("NotificationNext") ?? null,
                         SMSNext = c.Field<DateTime?>("SMSNext") ?? null,
-                        Status = c.Field<Boolean?>("Status")?? null,
-                        IsAlreadyView = c.Field<Int32?>("IsAlreadyView")?? + 0
+                        Status = c.Field<Boolean?>("Status") ?? null,
+                        IsAlreadyView = c.Field<Int32?>("IsAlreadyView") ?? +0
                     }).ToList();
                 }
                 return allExceptions;
@@ -2276,6 +2271,7 @@ namespace BloodGroupApi.Models
                         ContactMobile = c.Field<string>("ContactMobile") + "",
                         HospitalPhonenumber = c.Field<string>("HospitalPhonenumber") + "",
                         UnitsofBlood = c.Field<string>("UnitsofBlood") + "",
+                        CreatedByFullname = c.Field<string>("CreatedByFullname") + "",
                         CreatedBy = c.Field<Int32?>("CreatedBy") + 0,
                         //RP
                         //CallStatus = c.Field<Boolean?>("CallStatus") ?? null,
@@ -2956,7 +2952,7 @@ namespace BloodGroupApi.Models
                         DonorName = c.Field<string>("DonorName") + "",
                         Phonenumber = c.Field<string>("Phonenumber") + "",
                         DonorPhonenumber = c.Field<string>("DonorPhonenumber") + "",
-                       // CreatedByName = c.Field<string>("CreatedByName") + "",
+                        // CreatedByName = c.Field<string>("CreatedByName") + "",
                         CreatedDate = c.Field<DateTime?>("CreatedDate") ?? null,
 
                     }).ToList();
@@ -3113,15 +3109,15 @@ namespace BloodGroupApi.Models
                     userdata = ds.Tables[0].AsEnumerable().Select(A => new Get_RequestPresentation
                     {
                         RPId = A.Field<Int32?>("RPId") + 0,
-                       // RegId = A.Field<Int32?>("RegId") + 0,
+                        // RegId = A.Field<Int32?>("RegId") + 0,
                         Mode = A.Field<string>("Mode") + "",
                         Audiance = A.Field<string>("Audiance") + "",
                         Venue = A.Field<string>("Venue") + "",
                         Venue_name = A.Field<string>("Venue_name") + "",
                         Address = A.Field<string>("Address") + "",
                         Area = A.Field<string>("Area") + "",
-                       // StateName = A.Field<string>("StateName") + "",
-                       // DistrictName = A.Field<string>("DistrictName") + "",
+                        // StateName = A.Field<string>("StateName") + "",
+                        // DistrictName = A.Field<string>("DistrictName") + "",
                         //CityName = A.Field<string>("CityName") + "",
                         newStatename = A.Field<string>("newStatename") + "",
                         newDistrictname = A.Field<string>("newDistrictname") + "",
@@ -3135,7 +3131,7 @@ namespace BloodGroupApi.Models
                         ModifiedDate = A.Field<DateTime?>("ModifiedDate") ?? null,
                         ModifiedBy = A.Field<Int32?>("ModifiedBy") + 0,
                         Addedby = A.Field<string>("Addedby") + "",
-                       // Devicetoken = A.Field<string>("Devicetoken") ?? "",
+                        // Devicetoken = A.Field<string>("Devicetoken") ?? "",
                         RequestDate = A.Field<DateTime?>("RequestDate") ?? null,
                         Latitude = A.Field<string>("Latitude") + "",
                         Longitude = A.Field<string>("Longitude") + "",
@@ -3767,7 +3763,7 @@ namespace BloodGroupApi.Models
                             Adddonorscount = A.Field<Int32?>("Adddonorscount") + 0,
                             Referalcount = A.Field<Int32?>("Referalcount") + 0,
                             Dotationcount = A.Field<Int32?>("Dotationcount") + 0,
-                       
+
 
                         }).ToList();
                         return dash;
@@ -4052,7 +4048,7 @@ namespace BloodGroupApi.Models
             try
             {
                 // Set the Firebase project ID
-               // string projectId = "bloodgroup-94ed5"; // Replace with your actual Firebase project ID
+                // string projectId = "bloodgroup-94ed5"; // Replace with your actual Firebase project ID
                 string projectId = "bloodgroup-94ed5-219a9";
 
                 // Create the FCM HTTP v1 API endpoint URL
@@ -4455,7 +4451,7 @@ namespace BloodGroupApi.Models
                     var checkdb = db.CheckDatainDS(ds, 0);
                     if (checkdb == true)
                     {
-                        if (flag == "1" || flag == "2" || flag == "3" || flag =="5")
+                        if (flag == "1" || flag == "2" || flag == "3" || flag == "5")
                         {
                             MSG = db.GetMessage(ds);
                             return MSG;
@@ -4841,7 +4837,7 @@ namespace BloodGroupApi.Models
                             var request = ds.Tables[0].AsEnumerable().Select(A => new Roleees
                             {
                                 RegId = A.Field<Int32?>("RegId") ?? 0,
-                                RoleId = A.Field<Int32?>("RoleId") ?? 0,                        
+                                RoleId = A.Field<Int32?>("RoleId") ?? 0,
                                 Availablestatus = A.Field<Boolean?>("Availablestatus") ?? null
                             }).ToList();
 
@@ -4852,7 +4848,7 @@ namespace BloodGroupApi.Models
                             // Return list of Lastdonatedate
                             var request = ds.Tables[0].AsEnumerable().Select(A => new
                             {
-                                NextEligibleDonateDate = A.Field<DateTime?>("NextEligibleDonateDate") ?? null,                         
+                                NextEligibleDonateDate = A.Field<DateTime?>("NextEligibleDonateDate") ?? null,
                             }).ToList();
 
                             return request;
@@ -4913,7 +4909,7 @@ namespace BloodGroupApi.Models
                                 CreatedDate = A.Field<DateTime?>("CreatedDate") ?? null,
                                 CreatedBy = A.Field<Int32?>("CreatedBy") + 0,
                                 ModifiedDate = A.Field<DateTime?>("ModifiedDate") ?? null,
-                                ModifiedBy = A.Field<Int32?>("ModifiedBy") + 0                             
+                                ModifiedBy = A.Field<Int32?>("ModifiedBy") + 0
                             }).ToList();
                             return userdata;
                         }
@@ -4944,7 +4940,7 @@ namespace BloodGroupApi.Models
                     allExceptions = ds.Tables[0].AsEnumerable().Select(c =>
                     new UserCommunication()
                     {
-                        CommTypeId = c.Field<Int32?>("CommTypeId") ?? 0,                       
+                        CommTypeId = c.Field<Int32?>("CommTypeId") ?? 0,
                         CommTypeName = c.Field<string>("CommTypeName") + "",
                         Description = c.Field<string>("Description") + "",
                         Status = c.Field<Boolean?>("Status") ?? null
@@ -4967,7 +4963,7 @@ namespace BloodGroupApi.Models
         public dynamic Get_userCommunicationPreferences(string Param1)
         {
             try
-            {            
+            {
                 List<UserCommunicationn> userdata = new List<UserCommunicationn>();
                 ds = db.GetDataWithSingleParam(SPS.Get_UserCommunicationPreferences.ToString(), Param1);
                 bool checkdata = db.CheckDatainDS(ds, 0);
@@ -4983,7 +4979,7 @@ namespace BloodGroupApi.Models
                         SMSFreq = c.Field<Int32?>("SMSFreq") ?? 0,
                         NotificationFreq = c.Field<Int32?>("NotificationFreq") ?? 0,
                         Status = c.Field<bool?>("Status")
-                        
+
                     }).ToList();
                 }
                 return userdata;
@@ -5237,7 +5233,7 @@ namespace BloodGroupApi.Models
 
                 bool hasData = db.CheckDatainDS(ds, 0);
 
-                 
+
                 // Map dataset rows into model
                 services = ds.Tables[0].AsEnumerable().Select(c => new register()
                 {
@@ -5273,26 +5269,26 @@ namespace BloodGroupApi.Models
                     userdata = ds.Tables[0].AsEnumerable().Select(c =>
                     new RequestForm()
                     {
-                       
+
                         UdId = c.Field<Int32?>("UdId") + 0,
                         ApprovalStatus = c.Field<Int32?>("ApprovalStatus") + 0,
                         FullName = c.Field<string>("FullName") + "",
-                        
+
                         Area = c.Field<string>("Area") + "",
                         DoctorName = c.Field<string>("DoctorName") + "",
                         Latitude = c.Field<string>("Latitude") + "",
                         Longitude = c.Field<string>("Longitude") + "",
                         BloodRequestID = c.Field<string>("BloodRequestID") + "",
-                        SYSSubmitted = c.Field<Int32?>("SYSSubmitted") + 0, 
+                        SYSSubmitted = c.Field<Int32?>("SYSSubmitted") + 0,
                         BloodRequestDate = c.Field<string>("BloodRequestDate") + "",
                         RequestTime = c.Field<string>("RequestTime") + "",
                         Purpose = c.Field<Int32?>("Purpose") + 0,
                         UnitsofBlood = c.Field<string>("UnitsofBlood") + "",
                         Typesofblood = c.Field<string>("Typesofblood") + "",
-                     
 
-                      
-                       
+
+
+
 
                     }).ToList();
                 }
@@ -5349,7 +5345,7 @@ namespace BloodGroupApi.Models
                     allExceptions = ds.Tables[0].AsEnumerable().Select(c =>
                     new ContactReport()
                     {
-                        RegId = c.Field<Int32?>("RegId") + 0, 
+                        RegId = c.Field<Int32?>("RegId") + 0,
                         Report = c.Field<string>("Report") + "",
                         Comments = c.Field<string>("Comments") + "",
                         FullName = c.Field<string>("FullName") + "",
@@ -5395,7 +5391,7 @@ namespace BloodGroupApi.Models
 
                             return request;
                         }
-                        else if (Param2 == "2" || Param2 =="3" )
+                        else if (Param2 == "2" || Param2 == "3")
                         {
                             // Return list of Lastdonatedate
                             var request = ds.Tables[0].AsEnumerable().Select(A => new
@@ -5479,10 +5475,10 @@ namespace BloodGroupApi.Models
         {
             try
             {
-             ds = db.GetDataWithTwoParameters(SPS.NotificationStatusUpdate.ToString(),Param1,Param2);
+                ds = db.GetDataWithTwoParameters(SPS.NotificationStatusUpdate.ToString(), Param1, Param2);
                 bool checkdata = db.CheckDatainDS(ds, 0);
                 if (checkdata)
-                {                 
+                {
                     if (Param2 == "1")
                     {
                         var result = ds.Tables[0].AsEnumerable().Select(c => new
@@ -5492,7 +5488,7 @@ namespace BloodGroupApi.Models
 
                         return result;
                     }
-                   
+
                     if (Param2 == "2")
                     {
                         var result = ds.Tables[0].AsEnumerable().Select(c => new
@@ -5528,7 +5524,7 @@ namespace BloodGroupApi.Models
                     userdata = ds.Tables[0].AsEnumerable().Select(A => new Counts
                     {
                         Accepted = A.Field<Int32?>("Accepted") + 0,
-                       
+
                     }).ToList();
                 }
                 return userdata;
@@ -5713,7 +5709,7 @@ namespace BloodGroupApi.Models
                     {
                         userdata = ds.Tables[0].AsEnumerable().Select(c => new acceptedusers()
                         {
-                            Count = c.Field<Int32?>("Count") ?? 0,                    
+                            Count = c.Field<Int32?>("Count") ?? 0,
                         }).ToList();
                         return userdata;
                     }
@@ -5726,7 +5722,8 @@ namespace BloodGroupApi.Models
                         }).ToList();
                         return userdata;
                     }
-                    else {
+                    else
+                    {
                         userdata = ds.Tables[0].AsEnumerable().Select(c => new acceptedusers()
                         {
                             BloodRequestID = c.Field<string>("BloodRequestID") + "",
@@ -5801,25 +5798,14 @@ namespace BloodGroupApi.Models
         //           }
         //       }
 
-public dynamic DonorSearchLimit_CRUD(string Flag,string UserID,string DonorSearchLimitID,string ContactUsRequestID,string RequestTypeID,string Subject,string Description,string AdminRemarks,string ActionBy,string SearchedUserID)
+        public dynamic DonorSearchLimit_CRUD(string Flag, string UserID, string DonorSearchLimitID, string ContactUsRequestID, string RequestTypeID, string Subject, string Description, string AdminRemarks, string ActionBy, string SearchedUserID)
         {
             try
             {
                 var MSG = "";
-
-                var ds = db.GetDataWithTenParam(
-                    SPS.DonorSearchLimit_CRUD.ToString(),
-                    Flag,
-                    UserID,
-                    DonorSearchLimitID,
-                    ContactUsRequestID,
-                    RequestTypeID,
-                    Subject,
-                    Description,
-                    AdminRemarks,
-                    ActionBy,
-                    SearchedUserID
-                );
+                var ds = db.GetDataWithTenParam(SPS.DonorSearchLimit_CRUD.ToString(), Flag, UserID, DonorSearchLimitID, ContactUsRequestID, RequestTypeID, Subject, Description, AdminRemarks, ActionBy,
+                                 SearchedUserID
+                             );
 
                 if (ds.Tables.Count == 0 || ds.Tables[0].Rows.Count == 0)
                 {
@@ -5846,10 +5832,8 @@ public dynamic DonorSearchLimit_CRUD(string Flag,string UserID,string DonorSearc
                                 BlockEndDate = A.Field<DateTime?>("BlockEndDate")
                             })
                             .ToList();
-
                         return data;
                     }
-
                     // Flag 2: Track donor search
                     // These three columns are returned by every Flag 2 result.
                     if (Flag == "2")
@@ -5865,7 +5849,6 @@ public dynamic DonorSearchLimit_CRUD(string Flag,string UserID,string DonorSearc
 
                         return data;
                     }
-
                     // Flag 3: Submit Contact Us request
                     if (Flag == "3")
                     {
@@ -5888,28 +5871,16 @@ public dynamic DonorSearchLimit_CRUD(string Flag,string UserID,string DonorSearc
                         var contactUsData = ds.Tables[0].AsEnumerable()
                             .Select(A => new ContactUsRequestResponse
                             {
-                                ContactUsRequestID =
-                                    A.Field<long?>("ContactUsRequestID") ?? 0,
-
+                                ContactUsRequestID = A.Field<long?>("ContactUsRequestID") ?? 0,
                                 UserID = A.Field<long?>("UserID") ?? 0,
-
-                                RequestTypeName =
-                                    A.Field<string>("RequestTypeName") + "",
-
+                                RequestTypeName = A.Field<string>("RequestTypeName") + "",
                                 Subject = A.Field<string>("Subject") + "",
-
                                 Description = A.Field<string>("Description") + "",
-
                                 StatusID = A.Field<int?>("StatusID") ?? 0,
-
                                 StatusName = A.Field<string>("StatusName") + "",
-
                                 AdminRemarks = A.Field<string>("AdminRemarks") + "",
-
                                 RequestedDate = A.Field<DateTime?>("RequestedDate"),
-
                                 ActionDate = A.Field<DateTime?>("ActionDate"),
-
                                 ActionBy = A.Field<long?>("ActionBy") ?? 0,
                                 Devicetoken = A.Field<string>("Devicetoken") + "",
                                 Email = A.Field<string>("Email") + "",
@@ -5954,51 +5925,22 @@ public dynamic DonorSearchLimit_CRUD(string Flag,string UserID,string DonorSearc
                         var data = ds.Tables[0].AsEnumerable()
                             .Select(A => new
                             {
-                                DonorSearchLimitID =
-                                    A.Field<long?>("DonorSearchLimitID") ?? 0,
-
+                                DonorSearchLimitID = A.Field<long?>("DonorSearchLimitID") ?? 0,
                                 UserID = A.Field<long?>("UserID") ?? 0,
-
-                                ViolationCount =
-                                    A.Field<int?>("ViolationCount") ?? 0,
-
-                                TemporaryBlocked =
-                                    A.Field<bool?>("TemporaryBlocked") ?? false,
-
-                                TemporaryBlockedDate =
-                                    A.Field<DateTime?>("TemporaryBlockedDate"),
-
-                                TemporaryBlockEndDate =
-                                    A.Field<DateTime?>("TemporaryBlockEndDate"),
-
-                                PermanentBlocked =
-                                    A.Field<bool?>("PermanentBlocked") ?? false,
-
-                                PermanentBlockedDate =
-                                    A.Field<DateTime?>("PermanentBlockedDate"),
-
-                                UnblockedByAdmin =
-                                    A.Field<bool?>("UnblockedByAdmin") ?? false,
-
-                                UnblockedDate =
-                                    A.Field<DateTime?>("UnblockedDate"),
-
-                                UnblockedBy =
-                                    A.Field<long?>("UnblockedBy") ?? 0,
-
+                                ViolationCount = A.Field<int?>("ViolationCount") ?? 0,
+                                TemporaryBlocked = A.Field<bool?>("TemporaryBlocked") ?? false,
+                                TemporaryBlockedDate = A.Field<DateTime?>("TemporaryBlockedDate"),
+                                TemporaryBlockEndDate = A.Field<DateTime?>("TemporaryBlockEndDate"),
+                                PermanentBlocked = A.Field<bool?>("PermanentBlocked") ?? false,
+                                PermanentBlockedDate = A.Field<DateTime?>("PermanentBlockedDate"),
+                                UnblockedByAdmin = A.Field<bool?>("UnblockedByAdmin") ?? false,
+                                UnblockedDate = A.Field<DateTime?>("UnblockedDate"),
+                                UnblockedBy = A.Field<long?>("UnblockedBy") ?? 0,
                                 Status = A["Status"],
-
-                                CreatedDate =
-                                    A.Field<DateTime?>("CreatedDate"),
-
-                                ModifiedDate =
-                                    A.Field<DateTime?>("ModifiedDate"),
-
-                                DailyCount =
-                                    A.Field<int?>("DailyCount") ?? 0,
-
-                                MonthlyCount =
-                                    A.Field<int?>("MonthlyCount") ?? 0
+                                CreatedDate = A.Field<DateTime?>("CreatedDate"),
+                                ModifiedDate = A.Field<DateTime?>("ModifiedDate"),
+                                DailyCount = A.Field<int?>("DailyCount") ?? 0,
+                                MonthlyCount = A.Field<int?>("MonthlyCount") ?? 0
                             })
                             .ToList();
 
@@ -6033,7 +5975,60 @@ public dynamic DonorSearchLimit_CRUD(string Flag,string UserID,string DonorSearc
             }
         }
 
+        #region BG_GetContactReport  ---->Written By Upendra
+        public dynamic BG_APPVersion()
+        {
+            try
+            {
+                List<AppverionModel> allExceptions = new List<AppverionModel>();
+                ds = db.GetData(SPS.GetAppversion.ToString());
+                bool checkdata = db.CheckDatainDS(ds, 0);
+                if (checkdata == true)
+                {
+                    allExceptions = ds.Tables[0].AsEnumerable().Select(c =>
+                    new AppverionModel()
+                    {
+                        VersionCode = c.Field<string>("VersionCode") + "",
 
+                    }).ToList();
+                }
+                return allExceptions;
+            }
+            catch (Exception ex)
+            {
+                exp.ExceptionHandler(ex);
+                throw ex;
+            }
+        }
+        #endregion
+
+        #region BG_VerifyEmail -- Upendra
+        public dynamic BG_VerifyEmail(string Param1)
+        {
+            try
+            {
+                List<VerifyEmailModel> emailverify = new List<VerifyEmailModel>();
+                ds = db.GetDataWithSingleParam(SPS.VerifyUserEmail.ToString(), Param1);
+                bool checkdata = db.CheckDatainDS(ds, 0);
+                if (checkdata == true)
+                {
+                    emailverify = ds.Tables[0].AsEnumerable().Select(c => new VerifyEmailModel()
+                    {
+                        Code = c.Field<int?>("Code") ?? 0,
+                        Message = c.Field<string>("Message") + "",
+
+                    }).ToList();
+                }
+                return emailverify;
+
+            }
+            catch (Exception ex)
+            {
+                exp.ExceptionHandler(ex);
+                throw ex;
+            }
+        }
+        #endregion
     }
 
 }
