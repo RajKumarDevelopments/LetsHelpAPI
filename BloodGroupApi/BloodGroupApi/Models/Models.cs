@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace BloodGroupApi.Models
@@ -1566,6 +1567,17 @@ namespace BloodGroupApi.Models
         {
             public int? Code { get; set; }
             public string Message { get; set; }
+        }
+
+        public class BloodRequestResons
+        {
+            public Int32? RejectionReasonID { get; set; }
+            public string Description { get; set;  }
+            public Int32? IsActive { get; set; }
+            public Int32? CreationBy { get; set; }
+            public DateTime? CreationDate { get; set; }
+            public Int32? ModifiedBy { get; set; }
+            public DateTime? ModifiedDate { get; set; }
         }
     }
 }

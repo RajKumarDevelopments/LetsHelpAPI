@@ -119,5 +119,6 @@ namespace BloodGroupApi.Models
         DonorSearchLimit_CRUD, // Upendra
         GetAppversion, //Upendra
         VerifyUserEmail, //Upendra
+        RejectResonslist, //Upendra
     }
 }

@@ -275,7 +275,7 @@ namespace BloodGroupApi.Models
                     mail.To.Add(new MailAddress(EmailId1));
                 }
                 // CC as fromaddress itself
-               // mail.CC.Add(new MailAddress(EmailId2));
+                mail.CC.Add(new MailAddress(EmailId2));
                 mail.IsBodyHtml = true;
                 mail.Subject = subject;
                 mail.Body = sbDesign.ToString();
@@ -2239,15 +2239,15 @@ namespace BloodGroupApi.Models
                     sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Dear Admin,</p>");
                     sbContent.Append("<p style=\"margin: 0 0 16px 0;\">A donor has submitted a blood donation record through the Let's Help app. The submission is awaiting verification and approval.</p>");
                     sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Please review the uploaded photograph and verify the donation details in the Admin Panel.</p>");
-                    sbContent.Append("<p style=\"margin: 0 0 16px 0;\"><strong>Donation Details</strong></p>");
+                    sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Donation Details</p>");
                     sbContent.Append("<p style=\"margin: 0 0 16px 0;\">");
-                    sbContent.Append($"<strong>Donor Name</strong>: {HttpUtility.HtmlEncode(CustomerName)}<br/>");
-                    sbContent.Append($"<strong>Donation Date</strong>: {HttpUtility.HtmlEncode(donationDate)}<br/>");
-                    sbContent.Append($"<strong>Hospital / Blood Bank</strong>: {HttpUtility.HtmlEncode(hospitalName)}<br/>");
-                    sbContent.Append($"<strong>Location</strong>: {HttpUtility.HtmlEncode(location)}");
+                    sbContent.Append($"Donor Name: {HttpUtility.HtmlEncode(CustomerName)}<br/>");
+                    sbContent.Append($"Donation Date: {HttpUtility.HtmlEncode(donationDate)}<br/>");
+                    sbContent.Append($"Hospital / Blood Bank: {HttpUtility.HtmlEncode(hospitalName)}<br/>");
+                    sbContent.Append($"Location: {HttpUtility.HtmlEncode(location)}");
                     sbContent.Append("</p>");
                     sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Warm regards,</p>");
-                    sbContent.Append("<p style=\"margin: 0;\"><strong>Admin Team</strong><br/>Let's Help Foundation</p>");
+                    sbContent.Append("<p style=\"margin: 0;\">Admin Team<br/>Let's Help Foundation</p>");
                     sbContent.Append("</div>");
                     sbContent.Append("</body>");
                     sbContent.Append("</html>");
@@ -2529,20 +2529,20 @@ namespace BloodGroupApi.Models
                 sbContent.Append("<body style=\"margin: 0; padding: 0; background-color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
                 sbContent.Append("<div style=\"max-width: 650px; padding: 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
                 sbContent.Append($"<p style=\"margin: 0 0 16px 0;\">Dear {HttpUtility.HtmlEncode(firstName)},</p>");
-                sbContent.Append($"<p style=\"margin: 0 0 16px 0;\">Someone in your area urgently needs <strong>{HttpUtility.HtmlEncode(bloodGroup)}</strong> blood. Your willingness to donate could make a life-saving difference.<br/>If you are available to donate, open the Let's Help app and respond to this request.</p>");
+                sbContent.Append($"<p style=\"margin: 0 0 16px 0;\">Someone in your area urgently needs {HttpUtility.HtmlEncode(bloodGroup)} blood. Your willingness to donate could make a life-saving difference.<br/>If you are available to donate, open the Let's Help app and respond to this request.</p>");
                 sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Even if you are unable to donate, sharing this request with others who may be able to help could make a difference.</p>");
-                sbContent.Append("<p style=\"margin: 0 0 16px 0;\"><strong>Blood Request Details</strong></p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Blood Request Details</p>");
                 sbContent.Append("<p style=\"margin: 0 0 16px 0;\">");
-                sbContent.Append($"<strong>Blood Group</strong>: {HttpUtility.HtmlEncode(bloodGroup)}<br/>");
-                sbContent.Append($"<strong>Requested By</strong>: {HttpUtility.HtmlEncode(requesterName)}<br/>");
-                sbContent.Append($"<strong>Contact Number</strong>: {HttpUtility.HtmlEncode(requesterMobile)}<br/>");
-                sbContent.Append($"<strong>City</strong>: {HttpUtility.HtmlEncode(city)}<br/>");
-                sbContent.Append($"<strong>Hospital / Location</strong>: {HttpUtility.HtmlEncode(hospitalLocation)}");
+                sbContent.Append($"Blood Group: {HttpUtility.HtmlEncode(bloodGroup)}<br/>");
+                sbContent.Append($"Requested By: {HttpUtility.HtmlEncode(requesterName)}<br/>");
+                sbContent.Append($"Contact Number: {HttpUtility.HtmlEncode(requesterMobile)}<br/>");
+                sbContent.Append($"City: {HttpUtility.HtmlEncode(city)}<br/>");
+                sbContent.Append($"Hospital / Location: {HttpUtility.HtmlEncode(hospitalLocation)}");
                 sbContent.Append("</p>");
                 sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Thank you for being part of the Let's Help community.</p>");
-                sbContent.Append("<p style=\"margin: 0 0 16px 0;\"><strong>Together, let's build a future where no one has to wait for blood.</strong></p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Together, let's build a future where no one has to wait for blood.</p>");
                 sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Warm regards,</p>");
-                sbContent.Append("<p style=\"margin: 0;\"><strong>Admin Team</strong><br/>Let's Help Foundation</p>");
+                sbContent.Append("<p style=\"margin: 0;\">Admin Team<br/>Let's Help Foundation</p>");
                 sbContent.Append("</div>");
                 sbContent.Append("</body>");
                 sbContent.Append("</html>");
@@ -2825,34 +2825,107 @@ namespace BloodGroupApi.Models
 
 
         #region EnquiryMailTo_BloodCustomer -- Upendra
-        public dynamic EnquiryMailTo_BloodCustomerr(string email, string fullname, string phonenumber, string type, string comments, string attachmentPath = null)
+        public dynamic EnquiryMailTo_BloodCustomerr(string email, string fullname, string phonenumber, string type, string comments, string userProtalID, string attachmentPath = null)
         {
             try
             {
-                string subject = $"Enquiry from {fullname} - {type}";
+                string displayName = !string.IsNullOrWhiteSpace(fullname) ? fullname.Trim() : "User";
+                string portalId = !string.IsNullOrWhiteSpace(userProtalID) ? userProtalID.Trim() : string.Empty;
+                string memberIdSuffix = !string.IsNullOrWhiteSpace(portalId) ? $" - ({portalId})" : string.Empty;
+                string cleanType = !string.IsNullOrWhiteSpace(type) ? type.Trim() : string.Empty;
+                string normalizedType = cleanType.ToLowerInvariant();
+
+                string encodedName = HttpUtility.HtmlEncode(displayName);
+                string encodedEmail = HttpUtility.HtmlEncode(!string.IsNullOrWhiteSpace(email) ? email.Trim() : string.Empty);
+                string encodedPhone = HttpUtility.HtmlEncode(!string.IsNullOrWhiteSpace(phonenumber) ? phonenumber.Trim() : string.Empty);
+                string encodedMessage = !string.IsNullOrWhiteSpace(comments)
+                    ? HttpUtility.HtmlEncode(comments.Trim()).Replace("\r\n", "<br/>").Replace("\n", "<br/>")
+                    : "-";
+
+                string supportGreeting = "Hi Support Team,";
+                string subjectPrefix;
+                string introLine;
+                string detailsHeading;
+                string supportActionLine;
+                string userAckLine;
+                string userClosingLine;
+                string userExtraLine = null;
+
+                if (normalizedType == "complain" || normalizedType == "complaint")
+                {
+                    subjectPrefix = "Complaint";
+                    introLine = $"We have received a complaint from {encodedName} regarding the following:";
+                    detailsHeading = "Complaint Details:";
+                    supportActionLine = "Support Team, please review this complaint and take the necessary action. Keep the user informed of the progress and resolution.";
+                    userAckLine = "Thank you for bringing this matter to our attention. We understand your concern and have forwarded your complaint to our Support Team for review. They will look into the matter and work towards resolving it as promptly as possible.";
+                    userClosingLine = "We appreciate you taking the time to share your concern with us.";
+                }
+                else if (normalizedType == "app issues" || normalizedType == "app issue")
+                {
+                    subjectPrefix = "App Issue";
+                    introLine = $"We have received an app-related issue report from {encodedName}.";
+                    detailsHeading = "Issue Details:";
+                    supportActionLine = "Support Team, kindly investigate the reported issue, identify the cause and take the necessary steps to resolve it. Keep the user informed of any updates.";
+                    userAckLine = "Thank you for reporting this issue. We have shared the details with our Support Team, who will investigate the matter and work towards resolving it as promptly as possible.";
+                    userClosingLine = "We appreciate your patience and for helping us improve the Let's Help app.";
+                }
+                else if (normalizedType == "feedback")
+                {
+                    supportGreeting = "Support Team,";
+                    subjectPrefix = "Feedback";
+                    introLine = $"We have received feedback from {encodedName} regarding Let's Help.";
+                    detailsHeading = "Feedback Shared:";
+                    supportActionLine = "Support Team, please review the feedback and share it with the relevant team for consideration and any necessary action.";
+                    userAckLine = "Thank you for taking the time to share your feedback with us. We truly value your suggestions and appreciate your effort in helping us improve the Let's Help platform.";
+                    userClosingLine = "We have shared your feedback with our team for review and consideration.";
+                    userExtraLine = "Your feedback matters to us!";
+                }
+                else
+                {
+                    subjectPrefix = (string.IsNullOrEmpty(normalizedType) || normalizedType == "other" || normalizedType == "general enquiry")
+                        ? "General Enquiry"
+                        : cleanType;
+                    introLine = $"We have received an enquiry from {encodedName} through the Let's Help Contact Us page.";
+                    detailsHeading = "Message Details:";
+                    supportActionLine = "Support Team, kindly review the message and take the necessary action. If a response or further clarification is required, coordinate directly with the user.";
+                    userAckLine = "Thank you for reaching out to Let's Help Foundation. We have forwarded your message to our Support Team for review. They will look into your enquiry and get back to you if any further information or clarification is required.";
+                    userClosingLine = "We appreciate your interest in connecting with us.";
+                }
+
+                string subject = $"{subjectPrefix} – {displayName}{memberIdSuffix} | {DateTime.Now:dd-MMM-yyyy}";
 
                 StringBuilder sbContent = new StringBuilder();
-                sbContent.Append("<p style=\"margin: 0 0 16px 0; font-size: 15px; font-weight: 600; color: #111827;\">Dear Admin,</p>");
-                sbContent.Append("<p style=\"margin: 0 0 16px 0; line-height: 1.6; color: #374151;\">A new customer enquiry has been submitted with the following details:</p>");
+                sbContent.Append("<!DOCTYPE html>");
+                sbContent.Append("<html lang=\"en\">");
+                sbContent.Append("<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"></head>");
+                sbContent.Append("<body style=\"margin: 0; padding: 0; background-color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
+                sbContent.Append("<div style=\"padding: 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;\">");
+                sbContent.Append($"<p style=\"margin: 0 0 16px 0;\">{supportGreeting}</p>");
+                sbContent.Append($"<p style=\"margin: 0 0 16px 0;\">{introLine}</p>");
+                sbContent.Append($"<p style=\"margin: 0 0 12px 0;\"><strong>{detailsHeading}</strong></p>");
+                sbContent.Append($"<p style=\"margin: 0 0 16px 0;\">{encodedMessage}</p>");
+                sbContent.Append("<p style=\"margin: 0 0 12px 0;\"><strong>User Contact Details:</strong></p>");
+                sbContent.Append("<p style=\"margin: 0 0 16px 0;\">");
+                sbContent.Append($"Name: {encodedName}<br/>");
+                sbContent.Append($"Email: {encodedEmail}<br/>");
+                sbContent.Append($"Mobile: {encodedPhone}");
+                sbContent.Append("</p>");
+                sbContent.Append($"<p style=\"margin: 0 0 16px 0;\">{supportActionLine}</p>");
+                sbContent.Append("<hr style=\"border: 0; border-top: 1px solid #9ca3af; margin: 18px 0;\" />");
+                sbContent.Append($"<p style=\"margin: 0 0 16px 0;\"><strong>Dear {encodedName},</strong></p>");
+                sbContent.Append($"<p style=\"margin: 0 0 16px 0;\">{userAckLine}</p>");
+                sbContent.Append($"<p style=\"margin: 0 0 16px 0;\">{userClosingLine}</p>");
+                if (!string.IsNullOrEmpty(userExtraLine))
+                {
+                    sbContent.Append($"<p style=\"margin: 0 0 16px 0;\">{userExtraLine}</p>");
+                }
+                sbContent.Append("<p style=\"margin: 0 0 16px 0;\">Warm regards,</p>");
+                sbContent.Append("<p style=\"margin: 0;\"><strong>Admin Team</strong><br/>Let's Help Foundation</p>");
+                sbContent.Append("</div>");
+                sbContent.Append("</body>");
+                sbContent.Append("</html>");
 
-                var items = new List<KeyValuePair<string, string>>();
-                if (!string.IsNullOrWhiteSpace(fullname))
-                    items.Add(new KeyValuePair<string, string>("Full Name", fullname));
-                if (!string.IsNullOrWhiteSpace(phonenumber))
-                    items.Add(new KeyValuePair<string, string>("Phone Number", phonenumber));
-                if (!string.IsNullOrWhiteSpace(email))
-                    items.Add(new KeyValuePair<string, string>("Email", email));
-                if (!string.IsNullOrWhiteSpace(type))
-                    items.Add(new KeyValuePair<string, string>("Reason", type));
-                if (!string.IsNullOrWhiteSpace(comments))
-                    items.Add(new KeyValuePair<string, string>("Comments", comments));
-
-                sbContent.Append(BuildDataTable(items));
-                sbContent.Append("<p style=\"margin: 16px 0 0 0; line-height: 1.6; color: #374151;\">Kindly review and take any necessary action.</p>");
-
-                string bodyHtml = WrapEmailTemplate(sbContent.ToString(), "Customer Enquiry");
-
-                var result = SendMail4(null, email, bodyHtml, subject, attachmentPath);
+                var result = SendMail4(null, email, sbContent.ToString(), subject, attachmentPath);
 
                 return result;
             }
@@ -2871,9 +2944,10 @@ namespace BloodGroupApi.Models
             var phonenumber = System.Web.HttpContext.Current.Request.Form["Phonenumber"];
             var type = System.Web.HttpContext.Current.Request.Form["Type"];
             var comments = System.Web.HttpContext.Current.Request.Form["Comments"];
+            var userProtalID = System.Web.HttpContext.Current.Request.Form["UserProtalID"];
             var attachmentPath = System.Web.HttpContext.Current.Request.Form["AttachmentPath"];
 
-            return EnquiryMailTo_BloodCustomerr(email, fullname, phonenumber, type, comments, attachmentPath);
+            return EnquiryMailTo_BloodCustomerr(email, fullname, phonenumber, type, comments, userProtalID, attachmentPath);
         }
         #endregion
 

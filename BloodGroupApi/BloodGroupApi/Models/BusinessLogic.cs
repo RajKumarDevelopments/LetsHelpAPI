@@ -4614,14 +4614,8 @@ namespace BloodGroupApi.Models
             try
             {
                 List<Bloodreqcondition> userdata = new List<Bloodreqcondition>();
-
-                ds = db.GetDataWithTwoParameters(
-                    SPS.GetUsers_basedonPincode_BloodreqCondition.ToString(),
-                    code,
-                    bloodid);
-
+                ds = db.GetDataWithTwoParameters(SPS.GetUsers_basedonPincode_BloodreqCondition.ToString(), code, bloodid);
                 var checkdb = db.CheckDatainDS(ds, 0);
-
                 if (checkdb)
                 {
                     userdata = ds.Tables[0].AsEnumerable().Select(A => new Bloodreqcondition
@@ -6027,6 +6021,48 @@ namespace BloodGroupApi.Models
                 exp.ExceptionHandler(ex);
                 throw ex;
             }
+        }
+        #endregion
+
+        #region BloodRequestRejectResons -- Upendra
+        public dynamic BloodRequestRejectResons()
+        {
+            try
+            {
+                var MSG = "";
+                List<BloodRequestResons> data = new List<BloodRequestResons>();
+                ds = db.GetData(SPS.RejectResonslist.ToString());
+                if (ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+                {
+                    var CheckDb = db.CheckDatainDS(ds, 0);
+                    if (CheckDb == true)
+                    {
+                        data = ds.Tables[0].AsEnumerable().Select(
+                            A => new BloodRequestResons()
+                            {
+
+                                RejectionReasonID = A.Field<Int32?>("RejectionReasonID") + 0,
+                                Description = A.Field<string>("Description") + "",
+                                IsActive = A.Field<Int32?>("IsActive") + 0,
+                                CreationDate = A.Field<DateTime?>("CreationDate") ?? null,
+                                CreationBy = A.Field<Int32?>("CreationBy") + 0,
+                                ModifiedDate = A.Field<DateTime?>("ModifiedDate") ?? null,
+                                ModifiedBy = A.Field<Int32?>("ModifiedBy") + 0,
+                            }).ToList();
+                        return data;
+                    }
+                }
+                return MSG;
+
+            }
+            catch (Exception ex)
+            {
+                //  saveExceptions((ex.Message + ex.StackTrace).ToString(), "0", "Webapi");
+                exp.ExceptionHandler(ex);
+                saveExceptions((ex.Message + ex.StackTrace).ToString(), "0", "Webapi");
+                throw ex;
+            }
+
         }
         #endregion
     }

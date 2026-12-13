@@ -3029,9 +3029,10 @@ namespace BloodGroupApi.Controllers
                 var phonenumber = System.Web.HttpContext.Current.Request.Form["Phonenumber"];
                 var type = System.Web.HttpContext.Current.Request.Form["Type"];
                 var comments = System.Web.HttpContext.Current.Request.Form["Comments"];
+                var userProtalID = System.Web.HttpContext.Current.Request.Form["UserProtalID"];
                 var attachmentPath = System.Web.HttpContext.Current.Request.Form["AttachmentPath"];
 
-                var result = mail.EnquiryMailTo_BloodCustomerr(email, fullname, phonenumber, type, comments, attachmentPath);
+                var result = mail.EnquiryMailTo_BloodCustomerr(email, fullname, phonenumber, type, comments, userProtalID, attachmentPath);
 
                 return new { status = result };
             }
@@ -3581,6 +3582,23 @@ namespace BloodGroupApi.Controllers
         }
         #endregion
 
+        #region BloodRequestRejectResons -- Upendra
+        [HttpGet]
+        public dynamic BloodRequestRejectResons()
+        {
+            try
+            {
+                var data = BL.BloodRequestRejectResons();
+                return data;
+
+            }
+            catch (Exception ex)
+            {
+                exp.ExceptionHandler(ex);
+                throw ex;
+            }
+        }
+        #endregion
     }
 }
 
